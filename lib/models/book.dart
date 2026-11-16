@@ -65,6 +65,35 @@ class Book {
     'deskripsi': deskripsi,
   };
 
+  // --- Minggu 10: pemetaan document Cloud Firestore ---
+  // collection `books`, document ID = kode buku (B001, B002, ...).
+  // `toMap` sengaja TIDAK menyertakan `dibuat_pada`; FieldValue.serverTimestamp()
+  // ditambahkan oleh layanan agar model tetap bebas dependensi Firebase.
+  Map<String, dynamic> toMap() => {
+        'id_buku': id,
+        'judul': judul,
+        'penulis': penulis,
+        'kategori': kategori,
+        'harga': harga,
+        'stok': stok,
+        'sampul': sampul,
+        'deskripsi': deskripsi,
+        'status': stok > 0 ? 'tersedia' : 'habis',
+      };
+
+  factory Book.fromMap(Map<String, dynamic> map, String docId) {
+    return Book(
+      id: (map['id_buku'] as String?) ?? docId,
+      judul: (map['judul'] as String?) ?? '',
+      penulis: (map['penulis'] as String?) ?? '',
+      kategori: (map['kategori'] as String?) ?? '',
+      harga: (map['harga'] as num?)?.toInt() ?? 0,
+      stok: (map['stok'] as num?)?.toInt() ?? 0,
+      sampul: (map['sampul'] as String?) ?? '',
+      deskripsi: (map['deskripsi'] as String?) ?? '',
+    );
+  }
+
   bool get isAvailable => stok > 0;
   bool get isLowStock => stok > 0 && stok < 5;
 }

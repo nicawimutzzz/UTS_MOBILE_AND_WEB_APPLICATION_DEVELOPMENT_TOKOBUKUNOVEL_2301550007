@@ -5,7 +5,7 @@ import '../models/transaction_item.dart';
 import '../models/user.dart';
 import '../repositories/book_repository.dart';
 import '../repositories/transaction_repository.dart';
-import '../repositories/local/mock_data.dart';
+import '../utils/aturan_bisnis.dart';
 
 class TransactionProvider extends ChangeNotifier {
   final TransactionRepository _transactionRepository;
@@ -77,11 +77,14 @@ class TransactionProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Validasi stok: return null jika OK, pesan error jika stok tidak cukup
-  String? validateCart() {
+  /// Minggu 10: validasi stok kini MEMBACA DOKUMEN FIRESTORE, bukan lagi
+  /// `mockBooks` di memori. Ini aturan bisnis pertama sebelum dokumen
+  /// transaksi ditulis (padanan "cegah jadwal bentrok" pada RoomBook).
+  /// Pengecekan kedua tetap dilakukan di dalam `LayananFirestore` agar
+  /// aman jika stok berubah di antara dua proses.
+  Future<String?> validateCart() async {
     for (final item in _cart) {
-      // Cari buku di mock data (sync, karena data lokal ada di memori)
-      final book = _findBookSync(item.bookId);
+      final book = await _bookRepository.getBookById(item.bookId);
       if (book == null) {
         return 'Buku "${item.judul}" tidak ditemukan';
       }
@@ -92,16 +95,8 @@ class TransactionProvider extends ChangeNotifier {
     return null;
   }
 
-  Book? _findBookSync(String id) {
-    // Data lokal ada di mock_data — cari di sana untuk validasi cepat
-    for (final b in mockBooks) {
-      if (b.id == id) return b;
-    }
-    return null;
-  }
-
   Future<bool> checkout(User user) async {
-    final validationError = validateCart();
+    final validationError = await validateCart();
     if (validationError != null) {
       _errorMessage = validationError;
       notifyListeners();
@@ -151,6 +146,13 @@ class TransactionProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
       return true;
+    } on StokTidakCukupException catch (e) {
+      // Aturan bisnis ditolak: tampilkan pesan apa adanya, tanpa membungkus
+      // dengan "Gagal menyimpan transaksi", agar SnackBar/kotak merah jelas.
+      _errorMessage = e.pesan;
+      _isLoading = false;
+      notifyListeners();
+      return false;
     } catch (e) {
       _errorMessage = 'Gagal menyimpan transaksi: $e';
       _isLoading = false;

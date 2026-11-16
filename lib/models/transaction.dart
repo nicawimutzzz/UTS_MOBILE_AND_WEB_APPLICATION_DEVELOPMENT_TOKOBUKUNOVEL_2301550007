@@ -38,4 +38,44 @@ class Transaction {
     'status': status,
     'userId': userId,
   };
+
+  // --- Minggu 10: dokumen collection `transactions` (auto-ID) ---
+  // `tanggal` disimpan sebagai String ISO 8601 agar mudah diurutkan di sisi
+  // Dart tanpa composite index (lihat Modul Minggu 10, hal. 14–15).
+  // `dibuat_pada` (serverTimestamp) ditambahkan oleh layanan Firestore.
+  Map<String, dynamic> toMap() => {
+        'id_transaksi': id,
+        'id_pengguna': userId,
+        'items': items.map((e) => e.toMap()).toList(),
+        'total': total,
+        'tanggal': tanggal.toIso8601String(),
+        'status': status,
+      };
+
+  factory Transaction.fromMap(Map<String, dynamic> map, String docId) {
+    final items = (map['items'] as List<dynamic>? ?? [])
+        .map((e) => TransactionItem.fromMap(Map<String, dynamic>.from(e as Map)))
+        .toList();
+    return Transaction(
+      id: (map['id_transaksi'] as String?) ?? docId,
+      items: items,
+      total: (map['total'] as num?)?.toInt() ?? 0,
+      tanggal: _parseTanggal(map['tanggal']),
+      status: (map['status'] as String?) ?? 'selesai',
+      userId: (map['id_pengguna'] as String?) ?? '',
+    );
+  }
+
+  /// Mendukung String ISO (tulisan aplikasi), DateTime, dan Timestamp
+  /// Firestore (mempunyai `.toDate()`), tanpa mengimpor cloud_firestore
+  /// ke dalam model supaya widget test tetap ringan.
+  static DateTime _parseTanggal(dynamic nilai) {
+    if (nilai is DateTime) return nilai;
+    if (nilai is String) return DateTime.tryParse(nilai) ?? DateTime.now();
+    try {
+      return (nilai as dynamic).toDate() as DateTime;
+    } catch (_) {
+      return DateTime.now();
+    }
+  }
 }

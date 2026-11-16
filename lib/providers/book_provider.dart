@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/book.dart';
 import '../repositories/book_repository.dart';
+import '../repositories/firebase/firebase_book_repository.dart';
 import '../repositories/local/local_book_repository.dart';
 import '../repositories/local/mock_data.dart';
 
@@ -122,6 +123,19 @@ class BookProvider extends ChangeNotifier {
     if (_bookRepository is LocalBookRepository) {
       return _bookRepository.generateNextId();
     }
+    if (_bookRepository is FirebaseBookRepository) {
+      return _bookRepository.generateNextId();
+    }
     return 'B${DateTime.now().millisecondsSinceEpoch}';
+  }
+
+  /// Minggu 10: akses stream real-time `books` lewat kontrak layanan.
+  /// Dipakai halaman Daftar Buku & Beranda agar data langsung berubah
+  /// ketika ada dokumen baru tanpa perlu menekan tombol muat ulang.
+  Stream<List<Book>>? get bookStream {
+    if (_bookRepository is FirebaseBookRepository) {
+      return _bookRepository.layanan.streamDaftarBuku();
+    }
+    return null;
   }
 }

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:tokobukunovel/app.dart';
+import 'package:tokobukunovel/models/book.dart';
+import 'package:tokobukunovel/models/transaction.dart';
+import 'package:tokobukunovel/models/transaction_item.dart';
 import 'package:tokobukunovel/pages/login_page.dart';
 import 'package:tokobukunovel/providers/auth_provider.dart';
 import 'package:tokobukunovel/providers/book_provider.dart';
@@ -10,10 +13,14 @@ import 'package:tokobukunovel/providers/transaction_provider.dart';
 import 'package:tokobukunovel/repositories/local/local_auth_repository.dart';
 import 'package:tokobukunovel/repositories/local/local_book_repository.dart';
 import 'package:tokobukunovel/repositories/local/local_transaction_repository.dart';
+import 'package:tokobukunovel/services/layanan_firestore.dart';
 import 'package:tokobukunovel/utils/auth_errors.dart';
+import 'package:tokobukunovel/utils/ringkasan.dart';
 
 /// Minggu 9, hal. 23: test memakai `halamanAwal` supaya tidak membuka
 /// auth gate yang bergantung pada Firebase.initializeApp().
+/// Minggu 10, hal. 9 & 18: `LayananMemori` disuntikkan, sehingga halaman
+/// yang memakai StreamBuilder tetap dapat diuji TANPA koneksi Firebase.
 Widget _bangunAplikasi() {
   final authRepo = LocalAuthRepository();
   final bookRepo = LocalBookRepository();
@@ -21,6 +28,7 @@ Widget _bangunAplikasi() {
 
   return MultiProvider(
     providers: [
+      Provider<LayananTokoBuku>(create: (_) => LayananMemori()),
       ChangeNotifierProvider(create: (_) => AuthProvider(authRepo)),
       ChangeNotifierProvider(create: (_) => BookProvider(bookRepo)),
       ChangeNotifierProvider(
@@ -77,6 +85,199 @@ void main() {
           'Tidak dapat terhubung. Periksa koneksi internet.');
       expect(pesanKesalahanAuth('operation-not-allowed'),
           'Login email/password belum diaktifkan');
+    });
+  });
+
+  // ------------------------------------------------------------------
+  // Minggu 10 — Latihan 1 s.d. 4: pemetaan 3 collection, denormalisasi,
+  // aturan bisnis "cegah stok tidak cukup", dan isolasi antar akun.
+  // Seluruhnya memakai LayananMemori, tanpa Firebase sama sekali.
+  // ------------------------------------------------------------------
+  group('Minggu 10 — model dokumen Firestore', () {
+    test('Book.toMap/fromMap bolak-balik tanpa kehilangan field', () {
+      const buku = Book(
+        id: 'B001',
+        judul: 'Bumi Manusia',
+        penulis: 'Pramoedya Ananta Toer',
+        kategori: 'Sejarah',
+        harga: 85000,
+        stok: 12,
+        deskripsi: 'Novel pertama tetralogi Buru.',
+      );
+      final hasil = Book.fromMap(buku.toMap(), 'B001');
+      expect(hasil.id, 'B001');
+      expect(hasil.judul, 'Bumi Manusia');
+      expect(hasil.harga, 85000);
+      expect(hasil.stok, 12);
+      expect(hasil.toMap()['status'], 'tersedia');
+    });
+
+    test('denormalisasi: judul & harga tersimpan di dalam items transaksi', () {
+      const item = TransactionItem(
+        bookId: 'B001',
+        judul: 'Bumi Manusia',
+        qty: 2,
+        harga: 85000,
+      );
+      final map = item.toMap();
+      expect(map['judul_buku'], 'Bumi Manusia');
+      expect(map['harga_saat_transaksi'], 85000);
+      expect(map['subtotal'], 170000);
+
+      final kembali = TransactionItem.fromMap(map);
+      expect(kembali.judul, 'Bumi Manusia');
+      expect(kembali.subtotal, 170000);
+    });
+
+    test('Transaction.toMap/fromMap membaca tanggal ISO tanpa Timestamp', () {
+      final txn = Transaction(
+        id: 'TRX001',
+        items: const [
+          TransactionItem(
+              bookId: 'B001', judul: 'Bumi Manusia', qty: 1, harga: 85000)
+        ],
+        total: 85000,
+        tanggal: DateTime(2026, 11, 16, 10, 30),
+        status: 'selesai',
+        userId: 'uid-annisa',
+      );
+      final kembali = Transaction.fromMap(txn.toMap(), 'doc-abc');
+      expect(kembali.id, 'TRX001');
+      expect(kembali.userId, 'uid-annisa');
+      expect(kembali.total, 85000);
+      expect(kembali.tanggal.year, 2026);
+      expect(kembali.tanggal.month, 11);
+      expect(kembali.tanggal.day, 16);
+    });
+  });
+
+  group('Minggu 10 — LayananMemori (aturan bisnis & isolasi)', () {
+    late LayananMemori layanan;
+
+    setUp(() => layanan = LayananMemori());
+    tearDown(() => layanan.tutup());
+
+    Transaction buatTxn(String uid, String bookId, int qty) => Transaction(
+          id: '',
+          items: [
+            TransactionItem(
+                bookId: bookId, judul: 'Bumi Manusia', qty: qty, harga: 85000)
+          ],
+          total: qty * 85000,
+          tanggal: DateTime(2026, 11, 16),
+          status: 'selesai',
+          userId: uid,
+        );
+
+    test('auto-seed: collection books berisi 15 judul awal', () async {
+      await layanan.isiBukuAwalJikaKosong();
+      final daftar = await layanan.ambilDaftarBuku();
+      expect(daftar.length, 15);
+      expect(daftar.first.id, 'B001');
+    });
+
+    test('transaksi valid menambah dokumen & stream mengemit data', () async {
+      await layanan.isiBukuAwalJikaKosong();
+      final id = await layanan.tambahTransaksi(buatTxn('uid-a', 'B001', 2));
+      expect(id, isNotEmpty);
+
+      final semua = await layanan.ambilTransaksiSaya('uid-a');
+      expect(semua.length, 1);
+      expect(semua.first.items.first.judul, 'Bumi Manusia');
+      expect(await layanan.streamTransaksiSaya('uid-a').first, hasLength(1));
+    });
+
+    test('aturan bisnis: stok tidak cukup ditolak, dokumen tak bertambah',
+        () async {
+      await layanan.isiBukuAwalJikaKosong();
+      // B006 Filosofi Kopi stok = 0
+      expect(
+        () => layanan.tambahTransaksi(buatTxn('uid-a', 'B006', 1)),
+        throwsA(isA<StokTidakCukupException>()),
+      );
+      expect(await layanan.ambilTransaksiSaya('uid-a'), isEmpty);
+
+      // B005 Surat Kecil untuk Tuhan stok = 3, diminta 5
+      expect(
+        () => layanan.tambahTransaksi(buatTxn('uid-a', 'B005', 5)),
+        throwsA(isA<StokTidakCukupException>()),
+      );
+      expect(await layanan.ambilTransaksiSaya('uid-a'), isEmpty);
+    });
+
+    test('isolasi antar akun: uid lain tidak melihat transaksi uid-a',
+        () async {
+      await layanan.isiBukuAwalJikaKosong();
+      await layanan.tambahTransaksi(buatTxn('uid-a', 'B001', 1));
+      await layanan.tambahTransaksi(buatTxn('uid-b', 'B002', 1));
+
+      expect(await layanan.ambilTransaksiSaya('uid-a'), hasLength(1));
+      expect(await layanan.ambilTransaksiSaya('uid-b'), hasLength(1));
+      expect(await layanan.ambilTransaksiSaya('uid-c'), isEmpty);
+      expect((await layanan.streamTransaksiSaya('uid-b').first).first.userId,
+          'uid-b');
+    });
+
+    test('profil users/{uid} tersimpan tanpa field password', () async {
+      await layanan.simpanPenggunaSaatLogin(
+        uid: 'uid-a',
+        email: 'annisa@toko.com',
+        namaLengkap: 'Annisa Simulasi',
+      );
+      final profil =
+          await layanan.streamProfil('uid-a').firstWhere((p) => p != null);
+      expect(profil!.namaLengkap, 'Annisa Simulasi');
+      expect(profil.toMap().containsKey('password'), isFalse);
+    });
+  });
+
+  group('Minggu 10 — ringkasan & filter di sisi Dart', () {
+    List<Transaction> contoh() => [
+          Transaction(
+            id: 'T1',
+            items: const [
+              TransactionItem(
+                  bookId: 'B001', judul: 'Bumi Manusia', qty: 2, harga: 85000)
+            ],
+            total: 170000,
+            tanggal: DateTime(2026, 11, 16),
+            status: 'selesai',
+            userId: 'u1',
+          ),
+          Transaction(
+            id: 'T2',
+            items: const [
+              TransactionItem(
+                  bookId: 'B002', judul: 'Laskar Pelangi', qty: 1, harga: 65000)
+            ],
+            total: 65000,
+            tanggal: DateTime(2026, 10, 1),
+            status: 'selesai',
+            userId: 'u1',
+          ),
+        ];
+
+    test('ringkasan menjumlahkan pendapatan & buku terjual', () {
+      final r = hitungRingkasan(contoh());
+      expect(r['totalPendapatan'], 235000);
+      expect(r['jumlahTransaksi'], 2);
+      expect(r['totalBukuTerjual'], 3);
+    });
+
+    test('filter tanggal & urutan terbaru dilakukan di Dart', () {
+      final hasil = filterTanggal(
+        contoh(),
+        from: DateTime(2026, 11, 1),
+        to: DateTime(2026, 11, 30),
+      );
+      expect(hasil.length, 1);
+      expect(hasil.first.id, 'T1');
+    });
+
+    test('transaksiHariIni hanya menghitung tanggal yang sama', () {
+      final hasil = transaksiHariIni(contoh(), DateTime(2026, 11, 16));
+      expect(hasil.length, 1);
+      expect(hasil.first.total, 170000);
     });
   });
 }

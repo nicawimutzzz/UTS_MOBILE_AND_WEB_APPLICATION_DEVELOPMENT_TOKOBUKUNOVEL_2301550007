@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/book.dart';
 import '../providers/book_provider.dart';
+import '../services/layanan_firestore.dart';
 import '../theme/app_colors.dart';
 import '../widgets/book_card.dart';
-import '../widgets/empty_state.dart';
+import '../widgets/stream_data_view.dart';
 import 'book_detail_page.dart';
 import 'book_form_page.dart';
 
@@ -18,14 +20,6 @@ class _BookListPageState extends State<BookListPage> {
   final _searchController = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<BookProvider>().loadBooks();
-    });
-  }
-
-  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
@@ -34,12 +28,13 @@ class _BookListPageState extends State<BookListPage> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<BookProvider>();
+    final layanan = context.read<LayananTokoBuku>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Daftar Buku')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.push(context,
-          MaterialPageRoute(builder: (_) => const BookFormPage())),
+            MaterialPageRoute(builder: (_) => const BookFormPage())),
         child: const Icon(Icons.add),
       ),
       body: Column(
@@ -58,11 +53,15 @@ class _BookListPageState extends State<BookListPage> {
                         onPressed: () {
                           _searchController.clear();
                           provider.setSearch('');
+                          setState(() {});
                         },
                       )
                     : null,
               ),
-              onChanged: provider.setSearch,
+              onChanged: (v) {
+                provider.setSearch(v);
+                setState(() {});
+              },
             ),
           ),
           // Filter kategori (chips)
@@ -92,37 +91,51 @@ class _BookListPageState extends State<BookListPage> {
             ),
           ),
           const SizedBox(height: 8),
-          // Daftar buku
+
+          // Minggu 10: daftar buku REAL-TIME dari collection `books`.
+          // Pencarian & filter kategori dilakukan di sisi Dart, TIDAK
+          // digabungkan ke query Firestore (mencegah composite index).
           Expanded(
-            child: provider.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : provider.books.isEmpty
-                    ? EmptyState(
-                        title: 'Buku tidak ditemukan',
-                        subtitle: 'Coba kata kunci lain atau hapus filter',
-                        icon: Icons.search_off,
-                        onAction: () {
-                          _searchController.clear();
-                          provider.setSearch('');
-                          provider.setKategori('Semua');
-                        },
-                        actionLabel: 'Reset Filter',
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        itemCount: provider.books.length,
-                        itemBuilder: (context, index) {
-                          final book = provider.books[index];
-                          return BookCard(
-                            book: book,
-                            onTap: () => Navigator.push(context,
-                              MaterialPageRoute(builder: (_) => BookDetailPage(book: book))),
-                          );
-                        },
+            child: StreamDataView<List<Book>>(
+              stream: layanan.streamDaftarBuku(),
+              isEmpty: (daftar) => _terapkanFilter(daftar, provider).isEmpty,
+              judulKosong: 'Buku tidak ditemukan',
+              subKosong: 'Coba kata kunci lain atau hapus filter kategori',
+              ikonKosong: Icons.search_off,
+              builder: (context, daftar) {
+                final hasil = _terapkanFilter(daftar, provider);
+                return ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  itemCount: hasil.length,
+                  itemBuilder: (context, index) {
+                    final book = hasil[index];
+                    return BookCard(
+                      book: book,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => BookDetailPage(book: book)),
                       ),
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ],
       ),
     );
+  }
+
+  List<Book> _terapkanFilter(List<Book> sumber, BookProvider provider) {
+    final q = provider.searchQuery.toLowerCase();
+    final kategori = provider.selectedKategori;
+    return sumber.where((b) {
+      final cocokKategori = kategori == 'Semua' || b.kategori == kategori;
+      final cocokCari = q.isEmpty ||
+          b.judul.toLowerCase().contains(q) ||
+          b.penulis.toLowerCase().contains(q);
+      return cocokKategori && cocokCari;
+    }).toList();
   }
 }

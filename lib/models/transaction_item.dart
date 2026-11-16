@@ -28,4 +28,27 @@ class TransactionItem {
     'qty': qty,
     'harga': harga,
   };
+
+  // --- Minggu 10: denormalisasi terkontrol ---
+  // `judul_buku` dan `harga_saat_transaksi` disalin ke dalam dokumen
+  // `transactions`, padanan `nama_ruang` pada reservations RoomBook.
+  // Tujuannya: riwayat transaksi tetap dapat ditampilkan hanya dengan
+  // SATU kali baca, tanpa JOIN / query tambahan ke collection `books`,
+  // dan harga historis tidak berubah ketika harga buku diperbarui.
+  Map<String, dynamic> toMap() => {
+        'id_buku': bookId,
+        'judul_buku': judul,
+        'qty': qty,
+        'harga_saat_transaksi': harga,
+        'subtotal': subtotal,
+      };
+
+  factory TransactionItem.fromMap(Map<String, dynamic> map) {
+    return TransactionItem(
+      bookId: (map['id_buku'] as String?) ?? '',
+      judul: (map['judul_buku'] as String?) ?? '',
+      qty: (map['qty'] as num?)?.toInt() ?? 0,
+      harga: (map['harga_saat_transaksi'] as num?)?.toInt() ?? 0,
+    );
+  }
 }
