@@ -92,16 +92,17 @@ flutter run -d chrome   # atau: flutter run (untuk device lain)
 lib/
 ├── main.dart              # Entry point + dependency injection
 ├── app.dart               # MaterialApp + auth gate
-├── models/                # Book, Transaction, User, Category
+├── models/                # Book, Transaction, User, Category (+ toMap/fromMap)
 ├── repositories/          # Interface + implementasi (local/, firebase/)
+├── services/              # Minggu 10: LayananTokoBuku / LayananFirestore / LayananMemori
 ├── providers/             # State management (ChangeNotifier)
 ├── pages/                 # Halaman aplikasi
-├── widgets/               # Komponen reusable
+├── widgets/               # Komponen reusable (+ StreamDataView)
 ├── theme/                 # Warna, tipografi, gaya tombol
-└── utils/                 # Format Rupiah, validators
+└── utils/                 # Format Rupiah, validators, auth_errors, aturan_bisnis, ringkasan
 ```
 
-**Catatan arsitektur**: local-first dengan Repository Pattern. **Autentikasi sudah memakai Firebase Authentication** sejak Minggu 9 (`FirebaseAuthRepository`, `authStateChanges()` + `_AuthGate`), sehingga sesi login bertahan setelah refresh. Katalog buku, transaksi, dan laporan masih disimpan di memori (`LocalBookRepository` / `LocalTransactionRepository`); pemindahan ke Cloud Firestore direncanakan pada Minggu 10 dan cukup mengganti implementasi repository tanpa mengubah UI.
+**Catatan arsitektur**: Repository Pattern. **Autentikasi memakai Firebase Authentication** sejak Minggu 9 (`FirebaseAuthRepository`, `authStateChanges()` + `_AuthGate`), sehingga sesi login bertahan setelah refresh. **Sejak Minggu 10, katalog buku, transaksi, dan laporan tersimpan di Cloud Firestore** melalui `FirebaseBookRepository` / `FirebaseTransactionRepository` yang mendelegasikan ke `lib/services/layanan_firestore.dart`. Kode UI tidak pernah memanggil `FirebaseFirestore.instance` langsung; widget test tetap memakai `LayananMemori()` tanpa koneksi Firebase. Implementasi lokal (`LocalBookRepository`, `LocalTransactionRepository`) dipertahankan untuk keperluan uji.
 
 ## Dokumen UTS
 
@@ -113,6 +114,9 @@ lib/
 | Skrip Video Presentasi | `docs/Skrip_Video_UTS_Annisa_Asti_Indriyani.md` |
 | Panduan Minggu 9 — Firebase Login | `docs/Panduan_Minggu9_Firebase_Login.md` |
 | Lembar Kerja Minggu 9 (siap kumpul) | `docs/Lembar_Kerja_Minggu9_Annisa_Asti_Indriyani.docx` |
+| **Modul resmi Minggu 10 — sudah terisi** | `docs/Modul_Minggu10_Annisa_Asti_Indriyani_Terisi.docx` |
+| **Panduan Minggu 10 — Cloud Firestore** | `docs/Panduan_Minggu10_Cloud_Firestore.md` |
+| Security Rules | `firestore.rules` |
 
 ## Minggu 9 — Firebase Login
 
@@ -132,7 +136,40 @@ lib/
 
 Panduan langkah demi langkah, tabel uji 10 kasus, jawaban refleksi, **Bagian L.2 (temuan uji teman dan perbaikannya)**, **Bagian L.3 (bukti visual sebelum/sesudah)**, serta **Bagian M (bukti kasus 1 & 10)** tersedia di `docs/Panduan_Minggu9_Firebase_Login.md` dan `docs/Lembar_Kerja_Minggu9_Annisa_Asti_Indriyani.docx`. **Seluruh 10 kasus uji sudah terisi hasil nyatanya**; 8 screenshot bukti tertanam di lembar kerja DOCX. Kasus 1 dan 10 diverifikasi dengan otomasi browser (Playwright + Chrome) terhadap aplikasi dan Firebase asli — dicatat transparan di Bagian M. Temuan kasus 10 (data bisnis belum persisten) menjadi pengantar Minggu 10: Cloud Firestore.
 
-> Catatan lingkungan: `flutter test` pada mesin ini gagal dengan `WebSocketException: Invalid WebSocket upgrade request` (masalah `flutter_tester`, bukan kode). Pembuktian kompilasi dilakukan melalui `flutter analyze` dan `flutter build web`.
+> Catatan lingkungan (diperbarui 16 Nov 2026): `flutter test` sempat gagal dengan `WebSocketException: Invalid WebSocket upgrade request`. **Penyebabnya ternyata variabel `HTTP_PROXY` pada lingkungan**, bukan kode. Menjalankan `env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy NO_PROXY=localhost,127.0.0.1 flutter test` membuat **16/16 tes lulus**.
+
+## Minggu 10 — Cloud Firestore (Tiga Collection)
+
+| Butir | Keterangan |
+|---|---|
+| Paket | `cloud_firestore: 7.1.0` (versi persis sesuai modul) |
+| Project | `toko-buku-novel`, paket **Spark**, tanpa billing account |
+| Tiga collection | `users` (doc ID = uid Auth) · `books` (`B001`–`B015`, auto-seed 15 judul) · `transactions` (auto-ID) |
+| Pemetaan | Modul memakai contoh RoomBook → dipetakan ke ERD TokoBukuNovel; rincian ada di Lampiran A modul terisi |
+| Denormalisasi | `judul_buku` + `harga_saat_transaksi` disalin ke `items[]` (padanan `nama_ruang`), agar riwayat cukup 1× baca tanpa JOIN dan harga historis tetap benar |
+| Aturan bisnis | "Cegah bentrok jadwal" → **cegah stok tidak cukup** (`StokTidakCukupException` sebelum `.set()`) |
+| Security Rules | `allow read, write: if request.auth != null;` — berkas `firestore.rules` siap salin ke tab Rules |
+| Real-time | `StreamBuilder` + `.snapshots()` di Beranda, Daftar Buku, Laporan; 3 keadaan (waiting / error / kosong) lewat `StreamDataView` |
+| Isolasi | Satu `.where('id_pengguna', isEqualTo: uid)` + sort/filter di Dart → **tanpa composite index** |
+| Pemisahan data | `lib/services/layanan_firestore.dart`: kontrak `LayananTokoBuku` + `LayananFirestore` + `LayananMemori` (widget test tanpa Firebase) |
+| Verifikasi | `flutter analyze` **0 error** ✅ · `flutter test` **16/16 lulus** ✅ · `flutter build web` ✅ |
+| Tabel uji | 5 kasus terisi pada modul resmi, dengan **catatan kejujuran** mana yang sudah teruji dan mana yang menunggu Console |
+
+### Tabel uji Firestore (5 kasus)
+
+| # | Kasus | Hasil nyata |
+|---|---|---|
+| 1 | Tambah transaksi valid | Kode siap; **LULUS** pada `LayananMemori` (dokumen + stream). Firestore live menunggu database aktif |
+| 2 | Cegah stok tidak cukup | **LULUS** — `B006` stok 0 & `B005` stok 3 diminta 5 ditolak, dokumen tidak bertambah |
+| 3 | Bertahan saat F5 | Menunggu database aktif. Pembanding Minggu 9 kasus 10: Rp 85.000 → Rp 0 setelah refresh |
+| 4 | Isolasi antar akun | **LULUS** pada `LayananMemori` — uid-a/uid-b masing-masing 1 transaksi, uid-c kosong |
+| 5 | Security Rules | REST 16 Nov 2026 10:20 WIB → **HTTP 403 SERVICE_DISABLED** (API belum diaktifkan); uji `permission-denied` menyusul setelah Rules dipublikasikan |
+
+> **Status jujur**: seluruh kode, model, StreamBuilder, dan 16 tes otomatis sudah selesai. Pembuatan database dan publikasi Rules hanya bisa dilakukan pemilik project lewat Firebase Console, jadi dua butir pada daftar periksa luaran masih ditandai **Belum**. Ikuti `docs/Panduan_Minggu10_Cloud_Firestore.md` Langkah 1–2.
+
+### Bukti Console (menyusul setelah aktivasi)
+
+Screenshot `users`, `books`, dan `transactions` akan disimpan sebagai `docs/screenshot-m10-users.png`, `docs/screenshot-m10-books.png`, `docs/screenshot-m10-transactions.png` dan disematkan ke modul DOCX.
 
 ## Video Presentasi UTS
 
@@ -175,5 +212,6 @@ npm run render   # render ke out/uts-tokobukunovel.mp4
 | 21 | `1e71cd0` | 9 Nov 2026 | Minggu 9: Bagian L.3 — 3 screenshot bukti sebelum/sesudah perbaikan temuan + verifikasi visual |
 | 22 | `f15186c` | 9 Nov 2026 | Minggu 9: catat commit bukti L.3 di README dan lembar kerja |
 | 23 | `95bdb5b` | 9 Nov 2026 | Minggu 9: lengkapi 10/10 kasus uji (kasus 1 & 10) + Bagian M, 3 screenshot baru |
+| 24 | `d3d0043` | 16 Nov 2026 | Minggu 10 (Latihan 1–3): Cloud Firestore, 3 collection, auto-seed, cegah stok tidak cukup, StreamBuilder, 16/16 widget test |
 
-Riwayat commit bertahap dari minggu 5 (26 Okt) hingga Minggu 9 (9 Nov), mencakup inisialisasi project, penambahan dokumentasi, perbaikan test, submission UTS, penyempurnaan README, integrasi Firebase Authentication, pengisian tabel uji, dan perbaikan temuan uji teman. Riwayat lengkap dapat dilihat dengan `git log --oneline`.
+Riwayat commit bertahap dari minggu 5 (26 Okt) hingga Minggu 10 (16 Nov), mencakup inisialisasi project, penambahan dokumentasi, perbaikan test, submission UTS, penyempurnaan README, integrasi Firebase Authentication, pengisian tabel uji, perbaikan temuan uji teman, serta migrasi katalog dan transaksi ke Cloud Firestore. Riwayat lengkap dapat dilihat dengan `git log --oneline`.
