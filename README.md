@@ -213,5 +213,6 @@ npm run render   # render ke out/uts-tokobukunovel.mp4
 | 22 | `f15186c` | 9 Nov 2026 | Minggu 9: catat commit bukti L.3 di README dan lembar kerja |
 | 23 | `95bdb5b` | 9 Nov 2026 | Minggu 9: lengkapi 10/10 kasus uji (kasus 1 & 10) + Bagian M, 3 screenshot baru |
 | 24 | `d3d0043` | 16 Nov 2026 | Minggu 10 (Latihan 1–3): Cloud Firestore, 3 collection, auto-seed, cegah stok tidak cukup, StreamBuilder, 16/16 widget test |
+| 25 | `8569344` | 16 Nov 2026 | Minggu 10 (Latihan 4): modul resmi terisi, panduan praktik, tabel uji 5 kasus, pembaruan README |
 
 Riwayat commit bertahap dari minggu 5 (26 Okt) hingga Minggu 10 (16 Nov), mencakup inisialisasi project, penambahan dokumentasi, perbaikan test, submission UTS, penyempurnaan README, integrasi Firebase Authentication, pengisian tabel uji, perbaikan temuan uji teman, serta migrasi katalog dan transaksi ke Cloud Firestore. Riwayat lengkap dapat dilihat dengan `git log --oneline`.
