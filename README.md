@@ -114,6 +114,7 @@ lib/
 | Skrip Video Presentasi | `docs/Skrip_Video_UTS_Annisa_Asti_Indriyani.md` |
 | Panduan Minggu 9 — Firebase Login | `docs/Panduan_Minggu9_Firebase_Login.md` |
 | Lembar Kerja Minggu 9 (siap kumpul) | `docs/Lembar_Kerja_Minggu9_Annisa_Asti_Indriyani.docx` |
+| **Modul resmi Minggu 9 — sudah terisi** | `docs/Modul_Minggu9_Annisa_Asti_Indriyani_Terisi.docx` |
 | **Modul resmi Minggu 10 — sudah terisi** | `docs/Modul_Minggu10_Annisa_Asti_Indriyani_Terisi.docx` |
 | **Panduan Minggu 10 — Cloud Firestore** | `docs/Panduan_Minggu10_Cloud_Firestore.md` |
 | Security Rules | `firestore.rules` |
@@ -135,6 +136,8 @@ lib/
 | Hot reload | `Reloaded application in 6,540ms`; modul DDC `login_page.dart.lib.js` & `register_page.dart.lib.js` memuat panggilan `resetStatus()` |
 
 Panduan langkah demi langkah, tabel uji 10 kasus, jawaban refleksi, **Bagian L.2 (temuan uji teman dan perbaikannya)**, **Bagian L.3 (bukti visual sebelum/sesudah)**, serta **Bagian M (bukti kasus 1 & 10)** tersedia di `docs/Panduan_Minggu9_Firebase_Login.md` dan `docs/Lembar_Kerja_Minggu9_Annisa_Asti_Indriyani.docx`. **Seluruh 10 kasus uji sudah terisi hasil nyatanya**; 8 screenshot bukti tertanam di lembar kerja DOCX. Kasus 1 dan 10 diverifikasi dengan otomasi browser (Playwright + Chrome) terhadap aplikasi dan Firebase asli — dicatat transparan di Bagian M. Temuan kasus 10 (data bisnis belum persisten) menjadi pengantar Minggu 10: Cloud Firestore.
+
+**Modul resmi juga sudah diisi** di `docs/Modul_Minggu9_Annisa_Asti_Indriyani_Terisi.docx` (salinan berkas `modul-minggu-09-firebase-login.docx`, berkas asli di Downloads dibiarkan utuh). Tujuh tabel isian terisi: identitas, jalur koneksi yang dipakai, Latihan 1–3, tabel uji yang **diperluas dari 5 menjadi 10 kasus**, daftar periksa luaran, dan refleksi. Tiga lampiran ditambahkan: **A** pemetaan RoomBook → Toko Buku Novel, **B** bukti uji teman + 8 screenshot + catatan kejujuran (akun REST API bukan uji teman, kasus 1/10 via Playwright, hot reload `r` bukan F5), **C** riwayat commit. Isian sengaja tetap menggambarkan keadaan Minggu 9 (belum memakai Firestore) sesuai batas modul.
 
 > Catatan lingkungan (diperbarui 16 Nov 2026): `flutter test` sempat gagal dengan `WebSocketException: Invalid WebSocket upgrade request`. **Penyebabnya ternyata variabel `HTTP_PROXY` pada lingkungan**, bukan kode. Menjalankan `env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy NO_PROXY=localhost,127.0.0.1 flutter test` membuat **16/16 tes lulus**.
 
@@ -212,7 +215,9 @@ npm run render   # render ke out/uts-tokobukunovel.mp4
 | 21 | `1e71cd0` | 9 Nov 2026 | Minggu 9: Bagian L.3 — 3 screenshot bukti sebelum/sesudah perbaikan temuan + verifikasi visual |
 | 22 | `f15186c` | 9 Nov 2026 | Minggu 9: catat commit bukti L.3 di README dan lembar kerja |
 | 23 | `95bdb5b` | 9 Nov 2026 | Minggu 9: lengkapi 10/10 kasus uji (kasus 1 & 10) + Bagian M, 3 screenshot baru |
-| 24 | `d3d0043` | 16 Nov 2026 | Minggu 10 (Latihan 1–3): Cloud Firestore, 3 collection, auto-seed, cegah stok tidak cukup, StreamBuilder, 16/16 widget test |
-| 25 | `8569344` | 16 Nov 2026 | Minggu 10 (Latihan 4): modul resmi terisi, panduan praktik, tabel uji 5 kasus, pembaruan README |
+| 24 | `77cc2fe` | 9 Nov 2026 | Minggu 9: catat commit tabel uji 10/10 di README dan lembar kerja |
+| 25 | `d3d0043` | 16 Nov 2026 | Minggu 10 (Latihan 1–3): Cloud Firestore, 3 collection, auto-seed, cegah stok tidak cukup, StreamBuilder, 16/16 widget test |
+| 26 | `8569344` | 16 Nov 2026 | Minggu 10 (Latihan 4): modul resmi terisi, panduan praktik, tabel uji 5 kasus, pembaruan README |
+| 27 | `4bfeb62` | 16 Nov 2026 | Minggu 10: catat hash commit dokumentasi di README dan modul terisi |
 
-Riwayat commit bertahap dari minggu 5 (26 Okt) hingga Minggu 10 (16 Nov), mencakup inisialisasi project, penambahan dokumentasi, perbaikan test, submission UTS, penyempurnaan README, integrasi Firebase Authentication, pengisian tabel uji, perbaikan temuan uji teman, serta migrasi katalog dan transaksi ke Cloud Firestore. Riwayat lengkap dapat dilihat dengan `git log --oneline`.
+Riwayat commit bertahap dari minggu 5 (26 Okt) hingga Minggu 10 (16 Nov), mencakup inisialisasi project, penambahan dokumentasi, perbaikan test, submission UTS, penyempurnaan README, integrasi Firebase Authentication, pengisian tabel uji dan **modul resmi Minggu 9**, perbaikan temuan uji teman, serta migrasi katalog dan transaksi ke Cloud Firestore beserta **modul resmi Minggu 10**. Riwayat lengkap dapat dilihat dengan `git log --oneline`.
