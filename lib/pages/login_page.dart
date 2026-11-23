@@ -198,12 +198,24 @@ class _LoginPageState extends State<LoginPage> {
                               style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              'Gunakan email & password simulasi, bukan password asli.',
+                            const Text(
+                              'annisa@toko.com / toko123456',
                               style: AppTextStyles.caption,
                               textAlign: TextAlign.center,
                             ),
-                            Text(
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Admin: admin@toko.com / admin123456',
+                              style: AppTextStyles.caption,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Setelah masuk, 15 produk & riwayat transaksi langsung tampil.',
+                              style: AppTextStyles.caption,
+                              textAlign: TextAlign.center,
+                            ),
+                            const Text(
                               'Belum punya akun? Tekan Daftar.',
                               style: AppTextStyles.caption,
                             ),

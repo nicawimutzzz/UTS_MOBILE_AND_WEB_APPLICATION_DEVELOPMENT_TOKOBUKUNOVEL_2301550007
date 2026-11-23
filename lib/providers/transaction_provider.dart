@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../models/book.dart';
+import '../models/checkout_info.dart';
 import '../models/transaction.dart';
 import '../models/transaction_item.dart';
 import '../models/user.dart';
@@ -95,7 +96,7 @@ class TransactionProvider extends ChangeNotifier {
     return null;
   }
 
-  Future<bool> checkout(User user) async {
+  Future<bool> checkout(User user, {CheckoutInfo? pemesanan}) async {
     final validationError = await validateCart();
     if (validationError != null) {
       _errorMessage = validationError;
@@ -122,6 +123,7 @@ class TransactionProvider extends ChangeNotifier {
         tanggal: DateTime.now(),
         status: 'selesai',
         userId: user.id,
+        pemesanan: pemesanan,
       );
 
       final txnId = await _transactionRepository.addTransaction(txn);
@@ -138,6 +140,7 @@ class TransactionProvider extends ChangeNotifier {
         tanggal: DateTime.now(),
         status: 'selesai',
         userId: user.id,
+        pemesanan: pemesanan,
       );
 
       _cart.clear();

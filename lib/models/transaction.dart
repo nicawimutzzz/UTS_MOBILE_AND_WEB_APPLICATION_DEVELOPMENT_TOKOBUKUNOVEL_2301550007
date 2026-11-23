@@ -1,3 +1,4 @@
+import 'checkout_info.dart';
 import 'transaction_item.dart';
 
 class Transaction {
@@ -8,6 +9,9 @@ class Transaction {
   final String status;
   final String userId;
 
+  /// Data pemesan dari halaman Checkout. Null untuk transaksi lama/contoh.
+  final CheckoutInfo? pemesanan;
+
   const Transaction({
     required this.id,
     required this.items,
@@ -15,6 +19,7 @@ class Transaction {
     required this.tanggal,
     required this.status,
     required this.userId,
+    this.pemesanan,
   });
 
   factory Transaction.fromJson(Map<String, dynamic> json) {
@@ -27,17 +32,22 @@ class Transaction {
       tanggal: DateTime.parse(json['tanggal'] as String),
       status: json['status'] as String,
       userId: json['userId'] as String,
+      pemesanan: json['pemesanan'] == null
+          ? null
+          : CheckoutInfo.fromJson(
+              Map<String, dynamic>.from(json['pemesanan'] as Map)),
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'items': items.map((e) => e.toJson()).toList(),
-    'total': total,
-    'tanggal': tanggal.toIso8601String(),
-    'status': status,
-    'userId': userId,
-  };
+        'id': id,
+        'items': items.map((e) => e.toJson()).toList(),
+        'total': total,
+        'tanggal': tanggal.toIso8601String(),
+        'status': status,
+        'userId': userId,
+        'pemesanan': pemesanan?.toJson(),
+      };
 
   // --- Minggu 10: dokumen collection `transactions` (auto-ID) ---
   // `tanggal` disimpan sebagai String ISO 8601 agar mudah diurutkan di sisi
@@ -50,12 +60,14 @@ class Transaction {
         'total': total,
         'tanggal': tanggal.toIso8601String(),
         'status': status,
+        'penerima': pemesanan?.toMap(),
       };
 
   factory Transaction.fromMap(Map<String, dynamic> map, String docId) {
     final items = (map['items'] as List<dynamic>? ?? [])
         .map((e) => TransactionItem.fromMap(Map<String, dynamic>.from(e as Map)))
         .toList();
+    final penerima = map['penerima'];
     return Transaction(
       id: (map['id_transaksi'] as String?) ?? docId,
       items: items,
@@ -63,6 +75,9 @@ class Transaction {
       tanggal: _parseTanggal(map['tanggal']),
       status: (map['status'] as String?) ?? 'selesai',
       userId: (map['id_pengguna'] as String?) ?? '',
+      pemesanan: penerima == null
+          ? null
+          : CheckoutInfo.fromMap(Map<String, dynamic>.from(penerima as Map)),
     );
   }
 

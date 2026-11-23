@@ -54,7 +54,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Akun simulasi'), findsOneWidget);
-    expect(find.textContaining('password simulasi'), findsOneWidget);
+    expect(find.textContaining('annisa@toko.com'), findsOneWidget);
+    expect(find.textContaining('riwayat transaksi'), findsOneWidget);
   });
 
   testWidgets('Tombol Masuk tersedia dan aktif', (tester) async {

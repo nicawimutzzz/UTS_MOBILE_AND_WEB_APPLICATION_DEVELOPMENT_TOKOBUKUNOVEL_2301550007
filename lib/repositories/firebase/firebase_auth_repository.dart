@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 
 import '../../models/user.dart';
+import '../../utils/akun_admin.dart';
 import '../../utils/auth_errors.dart';
 import '../auth_repository.dart';
 
@@ -68,7 +69,7 @@ class FirebaseAuthRepository implements AuthRepository {
           (email.contains('@') ? email.split('@').first : 'Pengguna'),
       email: email,
       password: '', // sengaja kosong: password dikelola Firebase
-      peran: 'pegawai',
+      peran: emailAdalahAdmin(email) ? 'admin' : 'pegawai',
     );
   }
 }

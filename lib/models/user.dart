@@ -33,4 +33,11 @@ class User {
 
   bool get isPemilik => peran == 'pemilik';
   bool get isPegawai => peran == 'pegawai';
+
+  /// Akun admin berhak melihat seluruh transaksi (lintas akun).
+  bool get isAdmin => peran == 'admin' || peran == 'pemilik';
+
+  /// Label peran yang ditampilkan di UI, supaya tidak tertukar dengan
+  /// "pelanggan" (pegawai/pembeli biasa).
+  String get labelPeran => isAdmin ? 'Admin' : 'Pelanggan';
 }

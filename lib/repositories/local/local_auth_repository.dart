@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../models/user.dart';
+import '../../utils/akun_admin.dart';
 import '../auth_repository.dart';
 import 'mock_data.dart';
 
@@ -14,6 +15,21 @@ class LocalAuthRepository implements AuthRepository {
   @override
   Future<User?> login(String email, String password) async {
     await Future.delayed(const Duration(milliseconds: 500));
+    if (emailAdalahAdmin(email) && password == passwordAdmin) {
+      final admin = User(
+        id: 'U-ADMIN',
+        nama: namaAdmin,
+        email: emailAdmin,
+        password: password,
+        peran: 'admin',
+      );
+      _users
+        ..removeWhere((u) => u.email == emailAdmin)
+        ..add(admin);
+      _currentUser = admin;
+      _perubahan.add(admin);
+      return admin;
+    }
     final user = _users.where(
       (u) => u.email == email && u.password == password,
     ).firstOrNull;

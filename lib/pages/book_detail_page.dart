@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/book.dart';
+import '../providers/auth_provider.dart';
+import '../providers/book_provider.dart';
 import '../providers/transaction_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_button_styles.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
 import '../widgets/quantity_picker.dart';
+import 'book_form_page.dart';
+import 'transaction_page.dart';
 
 class BookDetailPage extends StatefulWidget {
   final Book book;
@@ -24,9 +28,31 @@ class _BookDetailPageState extends State<BookDetailPage> {
   Widget build(BuildContext context) {
     final book = widget.book;
     final txnProvider = context.watch<TransactionProvider>();
+    final isAdmin = context.watch<AuthProvider>().user?.isAdmin ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: Text(book.judul, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(
+        title: Text(book.judul,
+            maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          if (isAdmin) ...[
+            IconButton(
+              tooltip: 'Ubah buku',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => BookFormPage(book: book)),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Hapus buku',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _konfirmasiHapus(context, book),
+            ),
+          ],
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -118,9 +144,56 @@ class _BookDetailPageState extends State<BookDetailPage> {
                 child: const Text('Stok Habis'),
               ),
             ],
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              style: AppButtonStyles.outline,
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const TransactionPage()),
+              ),
+              icon: const Icon(Icons.shopping_cart_outlined),
+              label: Text('Lihat Keranjang (${txnProvider.cartCount})'),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  /// Konfirmasi hapus produk — hanya dipakai akun admin.
+  Future<void> _konfirmasiHapus(BuildContext context, Book book) async {
+    final setuju = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus buku?'),
+        content: Text(
+            'Yakin ingin menghapus "${book.judul}"? Tindakan ini tidak dapat dibatalkan.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (setuju != true || !context.mounted) return;
+
+    final provider = context.read<BookProvider>();
+    final berhasil = await provider.deleteBook(book.id);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(berhasil
+            ? '${book.judul} dihapus'
+            : (provider.errorMessage.isNotEmpty
+                ? provider.errorMessage
+                : 'Gagal menghapus buku')),
+      ),
+    );
+    if (berhasil) Navigator.pop(context);
   }
 }

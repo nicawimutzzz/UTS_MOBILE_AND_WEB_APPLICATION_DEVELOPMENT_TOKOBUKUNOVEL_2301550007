@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/book.dart';
 import '../models/transaction.dart';
@@ -7,8 +8,10 @@ import '../providers/book_provider.dart';
 import '../services/layanan_firestore.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../utils/akun_admin.dart';
 import '../utils/format.dart';
 import '../utils/ringkasan.dart';
+import '../widgets/banner_mode_lokal.dart';
 import '../widgets/book_card.dart';
 import '../widgets/stream_data_view.dart';
 import 'book_detail_page.dart';
@@ -36,7 +39,14 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _pages),
+      body: Column(
+        children: [
+          const BannerModeLokal(),
+          Expanded(
+            child: IndexedStack(index: _currentIndex, children: _pages),
+          ),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (i) => setState(() => _currentIndex = i),
@@ -132,35 +142,177 @@ class _BerandaContent extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Banner
+          // Hero + akses cepat
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryDark],
+                colors: [Color(0xFF43A047), AppColors.primaryDark],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Buku baru, cerita baru!',
-                  style: AppTextStyles.h2.copyWith(color: Colors.white),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withOpacity(0.22),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Selamat datang, $namaTampil!',
-                  style: TextStyle(
-                      color: Colors.white.withOpacity(0.9), fontSize: 14),
+              ],
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  right: -32,
+                  top: -28,
+                  child: Container(
+                    width: 130,
+                    height: 130,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.09),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 38,
+                  bottom: -46,
+                  child: Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.07),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'TOKO BUKU ONLINE',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Buku baru, cerita baru!',
+                        style: AppTextStyles.h2.copyWith(
+                            color: Colors.white, fontSize: 22),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Selamat datang, $namaTampil!',
+                        style: TextStyle(
+                            color: Colors.white.withOpacity(0.9), fontSize: 14),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: authProvider.user?.isAdmin ?? false
+                              ? Colors.white
+                              : Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'Peran: ${authProvider.user?.labelPeran ?? 'Pelanggan'}',
+                          style: TextStyle(
+                              color: authProvider.user?.isAdmin ?? false
+                                  ? AppColors.primary
+                                  : Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: AppColors.primary,
+                                minimumSize: const Size(0, 42),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8)),
+                                elevation: 0,
+                              ),
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) => const BookListPage()),
+                              ),
+                              icon: const Icon(Icons.menu_book, size: 18),
+                              label: const Text('Lihat Katalog'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                side: const BorderSide(color: Colors.white70),
+                                minimumSize: const Size(0, 42),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8)),
+                              ),
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) => const ReportPage()),
+                              ),
+                              icon: const Icon(Icons.analytics_outlined,
+                                  size: 18),
+                              label: const Text('Laporan'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
+
+          // Kontak resmi toko — email admin bisa disalin dengan sekali ketuk.
+          Card(
+            color: AppColors.primaryBg,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10)),
+            child: ListTile(
+              leading: const Icon(Icons.support_agent_outlined,
+                  color: AppColors.primary),
+              title: const Text('Butuh bantuan? Hubungi admin',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text('$emailAdmin • $teleponAdmin'),
+              onTap: () async {
+                await Clipboard.setData(const ClipboardData(text: emailAdmin));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Email admin disalin')),
+                  );
+                }
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
 
           if (transaksiError)
             Padding(
@@ -224,7 +376,11 @@ class _BerandaContent extends StatelessWidget {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: Chip(
-                    label: Text(cat, style: const TextStyle(fontSize: 12)),
+                    avatar: Icon(_ikonKategori(cat),
+                        size: 14, color: AppColors.primary),
+                    label: Text(cat,
+                        style: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w500)),
                     backgroundColor: AppColors.primaryBg,
                     side: BorderSide.none,
                   ),
@@ -238,7 +394,14 @@ class _BerandaContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Rekomendasi Novel', style: AppTextStyles.h2),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Produk Pilihan', style: AppTextStyles.h2),
+                  Text('Judul terbaru di katalog toko',
+                      style: AppTextStyles.caption),
+                ],
+              ),
               TextButton(
                 onPressed: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => const BookListPage())),
@@ -264,6 +427,23 @@ class _BerandaContent extends StatelessWidget {
     );
   }
 
+  IconData _ikonKategori(String kategori) {
+    switch (kategori) {
+      case 'Romansa':
+        return Icons.favorite_border;
+      case 'Mystery':
+        return Icons.search_off;
+      case 'Fantasi':
+        return Icons.auto_stories_outlined;
+      case 'Sejarah':
+        return Icons.account_balance_outlined;
+      case 'Anak':
+        return Icons.child_care_outlined;
+      default:
+        return Icons.book_outlined;
+    }
+  }
+
   Widget _summaryCard(
       String label, String value, IconData icon, Color bg, Color fg) {
     return Expanded(
@@ -271,7 +451,14 @@ class _BerandaContent extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: fg.withOpacity(0.10),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,7 +467,7 @@ class _BerandaContent extends StatelessWidget {
             const SizedBox(height: 6),
             Text(value,
                 style: TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold, color: fg)),
+                    fontSize: 17, fontWeight: FontWeight.bold, color: fg)),
             const SizedBox(height: 2),
             Text(label,
                 style: TextStyle(fontSize: 10, color: fg.withOpacity(0.8))),

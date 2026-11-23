@@ -123,6 +123,9 @@ abstract class LayananTokoBuku {
   /// memicu error `failed-precondition` / composite index (Modul hal. 14).
   Stream<List<Transaction>> streamTransaksiSaya(String uid);
   Future<List<Transaction>> ambilTransaksiSaya(String uid);
+
+  /// Hak akses admin: semua transaksi lintas akun (dipakai tab Laporan).
+  Stream<List<Transaction>> streamSemuaTransaksi();
 }
 
 // ============================================================================
@@ -292,6 +295,12 @@ class LayananFirestore implements LayananTokoBuku {
     return _transaksiDariQuery(snap);
   }
 
+  @override
+  Stream<List<Transaction>> streamSemuaTransaksi() => _db
+      .collection(koleksiTransactions)
+      .snapshots()
+      .map(_transaksiDariQuery);
+
   // --- Helper: konversi + urutkan di sisi Dart (bukan orderBy Firestore) ---
   List<Book> _bukuDariSnapshot(QuerySnapshot<Map<String, dynamic>> snap) =>
       _bukuDariQuery(snap);
@@ -330,6 +339,25 @@ class LayananMemori implements LayananTokoBuku {
       StreamController<ProfilPengguna?>.broadcast();
 
   int _counter = 0;
+
+  // --- Mode Lokal: mengganti isi memori dengan data yang tersimpan di browser.
+  // Tidak mengubah perilaku widget test yang memakai LayananMemori polos.
+  void gantiDaftarBuku(List<Book> daftar) {
+    _buku
+      ..clear()
+      ..addAll(daftar);
+    _bukuStream.add(List<Book>.from(_buku));
+  }
+
+  void gantiDaftarTransaksi(List<Transaction> daftar) {
+    _transaksi
+      ..clear()
+      ..addAll(daftar);
+    _counter = daftar.length;
+    _transaksiStream.add(List<Transaction>.from(_transaksi));
+  }
+
+  List<Transaction> get semuaTransaksi => List<Transaction>.from(_transaksi);
 
   @override
   Future<void> simpanPenggunaSaatLogin({
@@ -425,6 +453,7 @@ class LayananMemori implements LayananTokoBuku {
       tanggal: DateTime.now(),
       status: 'selesai',
       userId: txn.userId,
+      pemesanan: txn.pemesanan,
     ));
     _transaksiStream.add(List<Transaction>.from(_transaksi));
     return id;
@@ -441,6 +470,12 @@ class LayananMemori implements LayananTokoBuku {
   @override
   Future<List<Transaction>> ambilTransaksiSaya(String uid) async =>
       _transaksi.where((t) => t.userId == uid).toList();
+
+  @override
+  Stream<List<Transaction>> streamSemuaTransaksi() async* {
+    yield List<Transaction>.from(_transaksi);
+    yield* _transaksiStream.stream;
+  }
 
   void tutup() {
     _bukuStream.close();

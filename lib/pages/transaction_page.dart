@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/auth_provider.dart';
 import '../providers/transaction_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_button_styles.dart';
@@ -8,7 +7,7 @@ import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/quantity_picker.dart';
-import 'transaction_confirm_page.dart';
+import 'checkout_page.dart';
 
 class TransactionPage extends StatefulWidget {
   const TransactionPage({super.key});
@@ -120,17 +119,14 @@ class _TransactionPageState extends State<TransactionPage> {
                           ? const Center(child: CircularProgressIndicator())
                           : ElevatedButton(
                               style: AppButtonStyles.primary,
-                              onPressed: () async {
-                                final user = context.read<AuthProvider>().user;
-                                if (user == null) return;
-                                final success = await provider.checkout(user);
-                                if (success && context.mounted) {
-                                  Navigator.push(context,
-                                    MaterialPageRoute(builder: (_) => const TransactionConfirmPage()),
-                                  );
-                                }
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (_) => const CheckoutPage()),
+                                );
                               },
-                              child: const Text('Simpan Transaksi'),
+                              child: const Text('Lanjut Checkout'),
                             ),
                     ],
                   ),

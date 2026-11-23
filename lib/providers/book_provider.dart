@@ -129,6 +129,27 @@ class BookProvider extends ChangeNotifier {
     return 'B${DateTime.now().millisecondsSinceEpoch}';
   }
 
+  /// Mode Lokal / Firestore: ID baru dihitung dari katalog yang benar-benar
+  /// ada, sehingga menambah beberapa buku tidak pernah menghasilkan ID kembar
+  /// (B016, B017, B018, ...). Fallback aman bika katalog belum bisa dibaca.
+  Future<String> buatIdBukuBaru() async {
+    try {
+      final daftar = await _bookRepository.getBooks();
+      var terbesar = 0;
+      final pola = RegExp(r'^B(\d+)$');
+      for (final buku in daftar) {
+        final cocok = pola.firstMatch(buku.id);
+        if (cocok != null) {
+          final angka = int.tryParse(cocok.group(1)!) ?? 0;
+          if (angka > terbesar) terbesar = angka;
+        }
+      }
+      return 'B${(terbesar + 1).toString().padLeft(3, '0')}';
+    } catch (_) {
+      return 'B${DateTime.now().millisecondsSinceEpoch}';
+    }
+  }
+
   /// Minggu 10: akses stream real-time `books` lewat kontrak layanan.
   /// Dipakai halaman Daftar Buku & Beranda agar data langsung berubah
   /// ketika ada dokumen baru tanpa perlu menekan tombol muat ulang.

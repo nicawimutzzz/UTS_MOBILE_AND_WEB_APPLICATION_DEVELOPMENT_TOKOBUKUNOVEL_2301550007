@@ -186,6 +186,102 @@ final List<Book> mockBooks = [
   ),
 ];
 
+/// Katalog tambahan (B016–B024). Dipakai untuk melengkapi koleksi toko.
+/// `main.dart` menambahkan hanya yang belum ada, sehingga buku hasil input
+/// admin tidak akan ditimpa atau dobel saat aplikasi dibuka ulang.
+final List<Book> katalogTambahan = [
+  Book(
+    id: 'B016',
+    judul: 'Ayat-Ayat Cinta',
+    penulis: 'Habiburrahman El Shirazy',
+    kategori: 'Romansa',
+    harga: 78000,
+    stok: 9,
+    sampul: '',
+    deskripsi: 'Kisah cinta Fahri dan Aisha yang mengajarkan ketulusan, kesabaran, dan makna pengorbanan.',
+  ),
+  Book(
+    id: 'B017',
+    judul: 'Sang Pemimpi',
+    penulis: 'Andrea Hirata',
+    kategori: 'Fiksi',
+    harga: 69000,
+    stok: 7,
+    sampul: '',
+    deskripsi: 'Sekuel Laskar Pelangi yang mengiringi perjalanan Rendi, Ikal, dan Arai mengejar mimpi.',
+  ),
+  Book(
+    id: 'B018',
+    judul: 'Kambing Jantan',
+    penulis: 'Raditya Dika',
+    kategori: 'Fiksi',
+    harga: 59000,
+    stok: 13,
+    sampul: '',
+    deskripsi: 'Catatan harian lucu Dika tentang kuliah, cinta, dan kehidupan anak muda Indonesia.',
+  ),
+  Book(
+    id: 'B019',
+    judul: 'Dilan 1991',
+    penulis: 'Pidi Baiq',
+    kategori: 'Romansa',
+    harga: 62000,
+    stok: 11,
+    sampul: '',
+    deskripsi: 'Lanjutan kisah Dilan dan Milea saat mereka harus terpisah oleh jarak dan waktu.',
+  ),
+  Book(
+    id: 'B020',
+    judul: 'The Lord of the Rings',
+    penulis: 'J. R. R. Tolkien',
+    kategori: 'Fantasi',
+    harga: 99000,
+    stok: 6,
+    sampul: '',
+    deskripsi: 'Epik petualangan Frodo dan kawan-kawan menyelamatkan Middle-earth dari kegelapan.',
+  ),
+  Book(
+    id: 'B021',
+    judul: 'A Study in Scarlet',
+    penulis: 'Arthur Conan Doyle',
+    kategori: 'Mystery',
+    harga: 85000,
+    stok: 8,
+    sampul: '',
+    deskripsi: 'Kasus pertama Sherlock Holmes dan Dr. Watson: misteri pembunuhan di London yang penuh teka-teki.',
+  ),
+  Book(
+    id: 'B022',
+    judul: 'Garis Waktu',
+    penulis: 'Fiersa Besari',
+    kategori: 'Romansa',
+    harga: 72000,
+    stok: 14,
+    sampul: '',
+    deskripsi: 'Kumpulan catatan cinta dan perjalanan hidup yang hangat, jujur, dan reflektif.',
+  ),
+  Book(
+    id: 'B023',
+    judul: 'Kucing dan Bulan',
+    penulis: 'Dewi Anggraini',
+    kategori: 'Anak',
+    harga: 38000,
+    stok: 20,
+    sampul: '',
+    deskripsi: 'Petualangan si kucing kecil yang menemukan jalan pulang dengan bantuan cahaya bulan.',
+  ),
+  Book(
+    id: 'B024',
+    judul: 'Sejarah Indonesia Modern',
+    penulis: 'M. C. Ricklefs',
+    kategori: 'Sejarah',
+    harga: 105000,
+    stok: 5,
+    sampul: '',
+    deskripsi: 'Referensi komprehensif tentang perjalanan Indonesia dari masa kolonial hingga era modern.',
+  ),
+];
+
 final List<Transaction> mockTransactions = [
   Transaction(
     id: 'TRX001',

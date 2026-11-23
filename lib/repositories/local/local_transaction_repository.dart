@@ -41,6 +41,7 @@ class LocalTransactionRepository implements TransactionRepository {
       tanggal: DateTime.now(),
       status: 'selesai',
       userId: txn.userId,
+      pemesanan: txn.pemesanan,
     );
     _transactions.add(newTxn);
     return id;

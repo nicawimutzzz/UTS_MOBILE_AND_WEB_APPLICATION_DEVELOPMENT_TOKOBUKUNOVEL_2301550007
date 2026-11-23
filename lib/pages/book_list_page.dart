@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/book.dart';
+import '../providers/auth_provider.dart';
 import '../providers/book_provider.dart';
 import '../services/layanan_firestore.dart';
 import '../theme/app_colors.dart';
@@ -18,6 +19,7 @@ class BookListPage extends StatefulWidget {
 
 class _BookListPageState extends State<BookListPage> {
   final _searchController = TextEditingController();
+  String _urutan = 'default';
 
   @override
   void dispose() {
@@ -29,14 +31,29 @@ class _BookListPageState extends State<BookListPage> {
   Widget build(BuildContext context) {
     final provider = context.watch<BookProvider>();
     final layanan = context.read<LayananTokoBuku>();
+    final isAdmin = context.watch<AuthProvider>().user?.isAdmin ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Buku')),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const BookFormPage())),
-        child: const Icon(Icons.add),
+      appBar: AppBar(
+        title: const Text('Daftar Buku'),
+        actions: [
+          if (isAdmin)
+            const Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: Icon(Icons.admin_panel_settings,
+                  color: Colors.white, size: 22),
+            ),
+        ],
       ),
+      // Hak kelola katalog (Tambah / Ubah / Hapus) hanya untuk Admin.
+      floatingActionButton: isAdmin
+          ? FloatingActionButton(
+              tooltip: 'Tambah Buku (Admin)',
+              onPressed: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const BookFormPage())),
+              child: const Icon(Icons.add),
+            )
+          : null,
       body: Column(
         children: [
           // Search bar
@@ -64,30 +81,54 @@ class _BookListPageState extends State<BookListPage> {
               },
             ),
           ),
-          // Filter kategori (chips)
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: provider.categories.map((cat) {
-                final isSelected = provider.selectedKategori == cat;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    label: Text(cat),
-                    selected: isSelected,
-                    onSelected: (_) => provider.setKategori(cat),
-                    selectedColor: AppColors.primary,
-                    labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textMain,
-                      fontSize: 12,
+          // Filter kategori (chips) + tombol urutkan
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 40,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: provider.categories.map((cat) {
+                        final isSelected = provider.selectedKategori == cat;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            label: Text(cat),
+                            selected: isSelected,
+                            onSelected: (_) => provider.setKategori(cat),
+                            selectedColor: AppColors.primary,
+                            labelStyle: TextStyle(
+                              color:
+                                  isSelected ? Colors.white : AppColors.textMain,
+                              fontSize: 12,
+                            ),
+                            backgroundColor: Colors.white,
+                            side: BorderSide(color: AppColors.border),
+                          ),
+                        );
+                      }).toList(),
                     ),
-                    backgroundColor: Colors.white,
-                    side: BorderSide(color: AppColors.border),
                   ),
-                );
-              }).toList(),
+                ),
+                PopupMenuButton<String>(
+                  tooltip: 'Urutkan produk',
+                  icon: const Icon(Icons.sort, color: AppColors.primary),
+                  onSelected: (nilai) => setState(() => _urutan = nilai),
+                  itemBuilder: (ctx) => const [
+                    PopupMenuItem(
+                        value: 'default', child: Text('Urutan bawaan')),
+                    PopupMenuItem(
+                        value: 'harga_asc', child: Text('Harga terendah')),
+                    PopupMenuItem(
+                        value: 'harga_desc', child: Text('Harga tertinggi')),
+                    PopupMenuItem(value: 'judul', child: Text('Judul A–Z')),
+                    PopupMenuItem(value: 'stok', child: Text('Stok terbanyak')),
+                  ],
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 8),
@@ -109,13 +150,46 @@ class _BookListPageState extends State<BookListPage> {
                   itemCount: hasil.length,
                   itemBuilder: (context, index) {
                     final book = hasil[index];
-                    return BookCard(
-                      book: book,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => BookDetailPage(book: book)),
-                      ),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        BookCard(
+                          book: book,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => BookDetailPage(book: book)),
+                          ),
+                        ),
+                        if (isAdmin)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                TextButton.icon(
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) =>
+                                            BookFormPage(book: book)),
+                                  ),
+                                  icon: const Icon(Icons.edit_outlined,
+                                      size: 16),
+                                  label: const Text('Ubah'),
+                                ),
+                                const SizedBox(width: 4),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      _konfirmasiHapus(context, book),
+                                  icon: const Icon(Icons.delete_outline,
+                                      size: 16),
+                                  label: const Text('Hapus'),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
                     );
                   },
                 );
@@ -127,15 +201,68 @@ class _BookListPageState extends State<BookListPage> {
     );
   }
 
+  /// Minggu 11: konfirmasi sebelum menghapus dokumen `books`.
+  Future<void> _konfirmasiHapus(BuildContext context, Book book) async {
+    final setuju = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus buku?'),
+        content: Text(
+            'Yakin ingin menghapus "${book.judul}"? Tindakan ini tidak dapat dibatalkan.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (setuju != true || !context.mounted) return;
+
+    final provider = context.read<BookProvider>();
+    final berhasil = await provider.deleteBook(book.id);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(berhasil
+            ? '${book.judul} dihapus'
+            : (provider.errorMessage.isNotEmpty
+                ? provider.errorMessage
+                : 'Gagal menghapus buku')),
+      ),
+    );
+  }
+
   List<Book> _terapkanFilter(List<Book> sumber, BookProvider provider) {
     final q = provider.searchQuery.toLowerCase();
     final kategori = provider.selectedKategori;
-    return sumber.where((b) {
+    final hasil = sumber.where((b) {
       final cocokKategori = kategori == 'Semua' || b.kategori == kategori;
       final cocokCari = q.isEmpty ||
           b.judul.toLowerCase().contains(q) ||
           b.penulis.toLowerCase().contains(q);
       return cocokKategori && cocokCari;
     }).toList();
+
+    switch (_urutan) {
+      case 'harga_asc':
+        hasil.sort((a, b) => a.harga.compareTo(b.harga));
+        break;
+      case 'harga_desc':
+        hasil.sort((a, b) => b.harga.compareTo(a.harga));
+        break;
+      case 'judul':
+        hasil.sort((a, b) =>
+            a.judul.toLowerCase().compareTo(b.judul.toLowerCase()));
+        break;
+      case 'stok':
+        hasil.sort((a, b) => b.stok.compareTo(a.stok));
+        break;
+    }
+    return hasil;
   }
 }

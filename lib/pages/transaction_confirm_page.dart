@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/checkout_info.dart';
 import '../providers/transaction_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_button_styles.dart';
@@ -44,6 +45,10 @@ class TransactionConfirmPage extends StatelessWidget {
               if (txn != null) ...[
                 _infoCard(txn.id, formatTanggal(txn.tanggal)),
                 const SizedBox(height: 12),
+                if (txn.pemesanan != null) ...[
+                  _pemesananCard(txn.pemesanan!),
+                  const SizedBox(height: 12),
+                ],
                 ...txn.items.map((item) => Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(
@@ -83,6 +88,57 @@ class TransactionConfirmPage extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _pemesananCard(CheckoutInfo info) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(Icons.local_shipping_outlined,
+                  size: 18, color: AppColors.primary),
+              SizedBox(width: 8),
+              Text('Data Pengiriman', style: AppTextStyles.h3),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _baris('Nama', info.nama),
+          _baris('No. HP', info.telepon),
+          _baris('Alamat', info.alamatLengkap),
+          if (info.catatan.isNotEmpty) _baris('Catatan', info.catatan),
+        ],
+      ),
+    );
+  }
+
+  Widget _baris(String label, String nilai) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 70,
+            child: Text(label,
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textSecondary)),
+          ),
+          Expanded(
+            child: Text(nilai,
+                style: const TextStyle(fontSize: 13, color: AppColors.textMain)),
+          ),
+        ],
       ),
     );
   }

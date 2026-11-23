@@ -58,8 +58,10 @@ class _BookFormPageState extends State<BookFormPage> {
     }
 
     final provider = context.read<BookProvider>();
+    // Mode Lokal: ID dihitung dari isi katalog, bukan angka tetap B016.
+    final idBuku = widget.book?.id ?? await provider.buatIdBukuBaru();
     final book = Book(
-      id: widget.book?.id ?? provider.generateNextId(),
+      id: idBuku,
       judul: _judulController.text.trim(),
       penulis: _penulisController.text.trim(),
       kategori: _selectedKategori!,
@@ -80,6 +82,16 @@ class _BookFormPageState extends State<BookFormPage> {
         SnackBar(content: Text(isEdit ? 'Buku diperbarui' : 'Buku ditambahkan')),
       );
       Navigator.pop(context);
+    } else if (context.mounted) {
+      // Jangan biarkan tombol "Simpan" gagal tanpa pesan.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(provider.errorMessage.isNotEmpty
+              ? provider.errorMessage
+              : 'Gagal menyimpan buku. Coba lagi.'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 

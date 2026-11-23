@@ -11,7 +11,10 @@ import 'providers/transaction_provider.dart';
 import 'repositories/firebase/firebase_auth_repository.dart';
 import 'repositories/firebase/firebase_book_repository.dart';
 import 'repositories/firebase/firebase_transaction_repository.dart';
+import 'repositories/local/mock_data.dart';
 import 'services/layanan_firestore.dart';
+import 'services/layanan_lokal.dart';
+import 'utils/mode_aplikasi.dart';
 
 /// Minggu 9: main menjadi async, Firebase diinisialisasi SEBELUM runApp.
 /// Minggu 10: katalog & transaksi pindah dari memori ke Cloud Firestore.
@@ -25,7 +28,43 @@ Future<void> main() async {
 
   // --- Minggu 10: satu instance layanan dipakai bersama semua repository ---
   // UI tidak pernah memanggil FirebaseFirestore.instance langsung.
-  final layanan = LayananFirestore();
+  //
+  // Mode Lokal (17 Nov 2026): dipakai HANYA bila database Firestore benar-benar
+  // belum ada (NOT_FOUND / SERVICE_DISABLED). Sejak database dibuat di Console,
+  // `permission-denied` saat belum login BUKAN alasan untuk jatuh ke lokal —
+  // itu justru tanda Rules aktif dan aplikasi harus menunggu pengguna masuk.
+  // `?mode=lokal` memaksa lokal; `?mode=firestore` memaksa cloud.
+  final mode = Uri.base.queryParameters['mode'];
+  late final LayananTokoBuku layanan;
+
+  if (mode == 'lokal') {
+    layanan = await LayananLokal.buat();
+    modeLokalAktif.value = true;
+  } else if (mode == 'firestore') {
+    layanan = LayananFirestore();
+    modeLokalAktif.value = false;
+  } else {
+    final calon = LayananFirestore();
+    try {
+      await calon.ambilDaftarBuku().timeout(const Duration(seconds: 8));
+      layanan = calon;
+      modeLokalAktif.value = false;
+    } catch (e) {
+      final teks = e.toString().toLowerCase();
+      final databaseAda = teks.contains('permission-denied') ||
+          teks.contains('unauthenticated') ||
+          teks.contains('failed-precondition');
+      if (databaseAda) {
+        // Database + Rules sudah aktif; StreamDataView akan menampilkan
+        // pesan ramah sampai pengguna masuk, lalu data langsung tampil.
+        layanan = calon;
+        modeLokalAktif.value = false;
+      } else {
+        layanan = await LayananLokal.buat();
+        modeLokalAktif.value = true;
+      }
+    }
+  }
 
   // Saat pengguna daftar / masuk / sesinya dipulihkan setelah refresh,
   // pastikan dokumen `users/{uid}` ada dan collection `books` ter-seed.
@@ -39,9 +78,21 @@ Future<void> main() async {
         namaLengkap: pengguna.displayName,
       );
       await layanan.isiBukuAwalJikaKosong();
+      // Lengkapi katalog B016–B024 hanya jika belum ada. Buku buatan admin
+      // tidak akan ditimpa karena pengecekan memakai ID dokumen.
+      final yangAda = await layanan.ambilDaftarBuku();
+      final idAda = yangAda.map((b) => b.id).toSet();
+      for (final buku in katalogTambahan) {
+        if (!idAda.contains(buku.id)) await layanan.tambahBuku(buku);
+      }
+      // Mode Lokal saja: isi 3 transaksi contoh agar halaman Laporan/Riwayat
+      // tidak kosong saat pertama kali dipakai. Tidak menyentuh Firestore.
+      if (layanan is LayananLokal) {
+        await layanan.isiTransaksiContohJikaKosong(pengguna.uid);
+      }
     } catch (_) {
-      // Firestore belum dibuat / Rules belum dipublikasikan: UI akan
-      // menampilkan keadaan error yang ramah lewat StreamBuilder.
+      // Hanya relevan pada mode Firestore: bila database/Rules belum siap,
+      // StreamDataView menampilkan pesan ramah. Mode Lokal tidak masuk sini.
     }
   });
 

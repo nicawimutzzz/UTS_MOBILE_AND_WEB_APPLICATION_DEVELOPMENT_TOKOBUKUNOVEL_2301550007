@@ -41,7 +41,9 @@ class _ReportPageState extends State<ReportPage> {
   @override
   Widget build(BuildContext context) {
     final layanan = context.read<LayananTokoBuku>();
-    final uid = context.watch<AuthProvider>().user?.id ?? '';
+    final pengguna = context.watch<AuthProvider>().user;
+    final uid = pengguna?.id ?? '';
+    final isAdmin = pengguna?.isAdmin ?? false;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Laporan Penjualan')),
@@ -120,11 +122,14 @@ class _ReportPageState extends State<ReportPage> {
             ),
           ),
 
-          // Minggu 10: seluruh isi laporan mengikuti stream `transactions`
-          // yang sudah difilter `id_pengguna == uid` (isolasi antar akun).
+          // Minggu 10: laporan mengikuti stream `transactions` yang difilter
+          // `id_pengguna == uid` (isolasi antar akun). Akun admin melihat
+          // seluruh transaksi toko.
           Expanded(
             child: StreamDataView<List<Transaction>>(
-              stream: layanan.streamTransaksiSaya(uid),
+              stream: isAdmin
+                  ? layanan.streamSemuaTransaksi()
+                  : layanan.streamTransaksiSaya(uid),
               isEmpty: (sumber) =>
                   filterTanggal(sumber, from: _fromDate, to: _toDate).isEmpty,
               judulKosong: 'Belum ada transaksi',
@@ -192,7 +197,8 @@ class _ReportPageState extends State<ReportPage> {
                   title: Text(txn.id,
                       style: AppTextStyles.h3.copyWith(fontSize: 14)),
                   subtitle: Text(
-                      '${formatTanggal(txn.tanggal)} • ${txn.items.length} item'),
+                      '${formatTanggal(txn.tanggal)} • ${txn.pemesanan?.nama ?? '${txn.items.length} item'}'),
+                  onTap: () => _tampilkanDetail(context, txn),
                   trailing: Text(formatRupiah(txn.total),
                       style: AppTextStyles.price.copyWith(fontSize: 14)),
                 ),
@@ -201,6 +207,48 @@ class _ReportPageState extends State<ReportPage> {
           ),
         ),
       ],
+    );
+  }
+
+  void _tampilkanDetail(BuildContext context, Transaction txn) {
+    final info = txn.pemesanan;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Detail ${txn.id}'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Tanggal: ${formatTanggal(txn.tanggal)}',
+                  style: AppTextStyles.bodySecondary),
+              const SizedBox(height: 12),
+              Text('Penerima', style: AppTextStyles.h3),
+              Text(info == null ? 'Data tidak tersedia' : info.nama),
+              if (info != null) ...[
+                Text('HP: ${info.telepon}'),
+                Text('Alamat: ${info.alamatLengkap}'),
+                if (info.catatan.isNotEmpty) Text('Catatan: ${info.catatan}'),
+              ],
+              const SizedBox(height: 12),
+              Text('Pesanan', style: AppTextStyles.h3),
+              ...txn.items.map((item) => Text(
+                  '${item.judul} x${item.qty} — ${formatRupiah(item.subtotal)}')),
+              const SizedBox(height: 8),
+              Text('Total: ${formatRupiah(txn.total)}',
+                  style: AppTextStyles.h3
+                      .copyWith(color: AppColors.primary)),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
     );
   }
 
