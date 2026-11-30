@@ -8,7 +8,9 @@ class AppColors {
   static const Color primaryBg = Color(0xFFE8F5E9);
 
   // Netral
-  static const Color background = Color(0xFFF5F7F6);
+  static const Color background = Color(0xFFF7F8F3);
+  static const Color accent = Color(0xFFFFB74D);
+  static const Color mint = Color(0xFFB9F6CA);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color textMain = Color(0xFF263238);
   static const Color textSecondary = Color(0xFF757575);

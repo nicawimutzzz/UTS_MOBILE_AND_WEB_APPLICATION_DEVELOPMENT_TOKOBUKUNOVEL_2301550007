@@ -22,7 +22,6 @@ import 'book_list_page.dart';
 import 'transaction_page.dart';
 import 'report_page.dart';
 
-/// Callback dari Beranda ke induk: membuka Katalog dengan filter tertentu.
 typedef BukaKatalog = void Function({
   String? kategori,
   String? cari,
@@ -74,26 +73,35 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (i) => setState(() => _currentIndex = i),
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Beranda'),
-          BottomNavigationBarItem(icon: Icon(Icons.book_outlined), label: 'Buku'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.receipt_long_outlined), label: 'Transaksi'),
-          BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), label: 'Laporan'),
-        ],
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 16,
+              offset: const Offset(0, -4),
+            ),
+          ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          onTap: (i) => setState(() => _currentIndex = i),
+          items: const [
+            BottomNavigationBarItem(
+                icon: Icon(Icons.home_rounded), label: 'Beranda'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.menu_book_rounded), label: 'Buku'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.shopping_bag_outlined), label: 'Keranjang'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.insights_outlined), label: 'Laporan'),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Minggu 10 — Beranda tidak lagi membaca List memori. Tiga sumber real-time:
-///   `books`        -> Total Buku, Stok Menipis, Rekomendasi Novel
-///   `transactions` -> Penjualan Hari Ini, Transaksi Hari Ini (milik uid ini)
-///   `users/{uid}`  -> sapaan nama lengkap
-/// Semua memakai `.snapshots()` lewat kontrak `LayananTokoBuku`.
 class _BerandaContent extends StatelessWidget {
   final ValueChanged<int> onNavigasi;
   final BukaKatalog onBukaKatalog;
@@ -117,7 +125,7 @@ class _BerandaContent extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Cari buku',
-            icon: const Icon(Icons.search),
+            icon: const Icon(Icons.search_rounded),
             onPressed: () => onBukaKatalog(),
           ),
           IconButton(
@@ -126,22 +134,21 @@ class _BerandaContent extends StatelessWidget {
             icon: Badge(
               label: Text('$cartCount'),
               isLabelVisible: cartCount > 0,
-              child: const Icon(Icons.shopping_cart_outlined),
+              child: const Icon(Icons.shopping_bag_outlined),
             ),
           ),
           IconButton(
             tooltip: 'Profil & bantuan',
-            icon: const Icon(Icons.person_outline),
+            icon: const Icon(Icons.person_outline_rounded),
             onPressed: () => _tampilkanProfil(
               context,
               pengguna,
               onKeluar: () => authProvider.logout(),
             ),
           ),
-          // Minggu 9: signOut memicu authStateChanges() -> kembali ke Masuk.
           IconButton(
             tooltip: 'Keluar',
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout_rounded),
             onPressed: () => authProvider.logout(),
           ),
         ],
@@ -185,6 +192,7 @@ class _BerandaContent extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Profil Akun'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -194,7 +202,7 @@ class _BerandaContent extends StatelessWidget {
               children: [
                 CircleAvatar(
                   backgroundColor: AppColors.primaryBg,
-                  child: Icon(Icons.person, color: AppColors.primary),
+                  child: const Icon(Icons.person, color: AppColors.primary),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -203,8 +211,7 @@ class _BerandaContent extends StatelessWidget {
                     children: [
                       Text(pengguna?.nama ?? 'Pengguna',
                           style: AppTextStyles.h3),
-                      Text(pengguna?.email ?? '-',
-                          style: AppTextStyles.caption),
+                      Text(pengguna?.email ?? '-', style: AppTextStyles.caption),
                     ],
                   ),
                 ),
@@ -253,59 +260,49 @@ class _BerandaContent extends StatelessWidget {
         nama.isNotEmpty ? nama : (authProvider.user?.nama ?? 'Pengguna');
     final isAdmin = authProvider.user?.isAdmin ?? false;
 
-    final recentBooks = books.take(6).toList();
+    final recentBooks = books.take(8).toList();
     final lowStockBooks = books.where((b) => b.isLowStock).toList();
     final todayTxns = transaksiHariIni(transactions, DateTime.now());
     final todayRevenue = todayTxns.fold<int>(0, (sum, t) => sum + t.total);
 
     return RefreshIndicator(
-      // Stream .snapshots() sudah real-time; pull-to-refresh tetap disediakan
-      // untuk memaksa pembacaan ulang bila koneksi baru pulih.
       onRefresh: () async {
         await bookProvider.loadBooks();
         await Future<void>.delayed(const Duration(milliseconds: 300));
       },
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
-          // Hero + akses cepat
+          // === HERO BARU ===
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF43A047), AppColors.primaryDark],
+                colors: [
+                  Color(0xFF0E4B32),
+                  Color(0xFF1B7A47),
+                  Color(0xFF2E9E5B)
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.22),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
+                  color: AppColors.primary.withOpacity(0.28),
+                  blurRadius: 22,
+                  offset: const Offset(0, 10),
                 ),
               ],
             ),
             child: Stack(
               children: [
                 Positioned(
-                  right: -32,
-                  top: -28,
+                  right: -50,
+                  top: -60,
                   child: Container(
-                    width: 130,
-                    height: 130,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.09),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 38,
-                  bottom: -46,
-                  child: Container(
-                    width: 96,
-                    height: 96,
+                    width: 180,
+                    height: 180,
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.07),
                       shape: BoxShape.circle,
@@ -319,64 +316,90 @@ class _BerandaContent extends StatelessWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 9, vertical: 4),
+                            horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: AppColors.accent,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: const Text(
-                          'TOKO BUKU ONLINE',
+                          '✦ KATALOG NOVEL TERKURASI',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: Color(0xFF4E342E),
                               fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1),
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6),
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Buku baru, cerita baru!',
-                        style: AppTextStyles.h2.copyWith(
-                            color: Colors.white, fontSize: 22),
+                      const SizedBox(height: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Cerita baru\nmenantimu.',
+                                  style: AppTextStyles.h1.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 25,
+                                      height: 1.15),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Halo, $namaTampil 👋',
+                                  style: TextStyle(
+                                      color: Colors.white.withOpacity(0.88),
+                                      fontSize: 13),
+                                ),
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 9, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: isAdmin
+                                        ? Colors.white
+                                        : Colors.white.withOpacity(0.18),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    'Peran: ${authProvider.user?.labelPeran ?? 'Pelanggan'}',
+                                    style: TextStyle(
+                                        color: isAdmin
+                                            ? AppColors.primary
+                                            : Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: 110,
+                            height: 130,
+                            child: CustomPaint(painter: _BookStackPainter()),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Selamat datang, $namaTampil!',
-                        style: TextStyle(
-                            color: Colors.white.withOpacity(0.9), fontSize: 14),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isAdmin ? Colors.white : Colors.white.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'Peran: ${authProvider.user?.labelPeran ?? 'Pelanggan'}',
-                          style: TextStyle(
-                              color: isAdmin ? AppColors.primary : Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 18),
                       Row(
                         children: [
                           Expanded(
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
-                                foregroundColor: AppColors.primary,
-                                minimumSize: const Size(0, 42),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8)),
+                                foregroundColor: AppColors.primaryDark,
+                                minimumSize: const Size(0, 46),
                                 elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
                               ),
                               onPressed: () => onBukaKatalog(),
-                              icon: const Icon(Icons.menu_book, size: 18),
-                              label: const Text('Lihat Katalog'),
+                              icon: const Icon(Icons.explore_outlined,
+                                  size: 18),
+                              label: const Text('Jelajahi Buku'),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -384,15 +407,18 @@ class _BerandaContent extends StatelessWidget {
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Colors.white,
-                                side: const BorderSide(color: Colors.white70),
-                                minimumSize: const Size(0, 42),
+                                side: const BorderSide(
+                                    color: Colors.white70, width: 1.2),
+                                minimumSize: const Size(0, 46),
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8)),
+                                    borderRadius: BorderRadius.circular(12)),
                               ),
-                              onPressed: () => onNavigasi(3),
-                              icon: const Icon(Icons.analytics_outlined,
+                              onPressed: () => onNavigasi(2),
+                              icon: const Icon(Icons.shopping_bag_outlined,
                                   size: 18),
-                              label: const Text('Laporan'),
+                              label: Text(
+                                'Keranjang${txnProvider.cartCount > 0 ? ' (${txnProvider.cartCount})' : ''}',
+                              ),
                             ),
                           ),
                         ],
@@ -403,22 +429,23 @@ class _BerandaContent extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          // Pencarian cepat — menekan membuka katalog dengan field aktif.
+          // Pencarian cepat
           InkWell(
             onTap: () => onBukaKatalog(),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.border),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.search, color: AppColors.textSecondary),
+                  const Icon(Icons.search_rounded, color: AppColors.primary),
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text('Cari judul atau penulis novel...',
@@ -427,90 +454,88 @@ class _BerandaContent extends StatelessWidget {
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 4),
+                        horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryBg,
-                      borderRadius: BorderRadius.circular(6),
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Text('Cari',
                         style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary)),
+                            color: Colors.white)),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          // Pintasan aksi: semuanya bisa ditekan.
+          // === KATEGORI DALAM UBIN WARNA-WARNI ===
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _aksiCepat(Icons.menu_book_outlined, 'Katalog',
-                  AppColors.primaryBg, AppColors.primary,
-                  () => onBukaKatalog()),
-              const SizedBox(width: 8),
-              _aksiCepat(Icons.shopping_cart_outlined, 'Keranjang',
-                  AppColors.infoBg, AppColors.info, () => onNavigasi(2),
-                  badge: txnProvider.cartCount),
-              const SizedBox(width: 8),
-              _aksiCepat(Icons.local_offer_outlined, 'Stok Menipis',
-                  AppColors.warningBg, AppColors.warning,
-                  () => onBukaKatalog(stokMenipis: true)),
-              if (isAdmin) ...[
-                const SizedBox(width: 8),
-                _aksiCepat(Icons.add_circle_outline, 'Tambah Buku',
-                    AppColors.successBg, AppColors.success, () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const BookFormPage()),
-                  );
-                }),
-              ],
+              Text('Jelajahi Kategori', style: AppTextStyles.h2),
+              TextButton(
+                onPressed: () => onBukaKatalog(),
+                child: const Text('Semua buku'),
+              ),
             ],
           ),
-          const SizedBox(height: 12),
-
-          // Kontak resmi toko — email & telepon bisa disalin dengan sekali ketuk.
-          Card(
-            color: AppColors.primaryBg,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10)),
-            child: ListTile(
-              leading: const Icon(Icons.support_agent_outlined,
-                  color: AppColors.primary),
-              title: const Text('Butuh bantuan? Hubungi admin',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('$emailAdmin • $teleponAdmin'),
-              onTap: () async {
-                await Clipboard.setData(const ClipboardData(text: emailAdmin));
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Email admin disalin')),
-                  );
-                }
-              },
-              trailing: Tooltip(
-                message: 'Salin nomor telepon',
-                child: IconButton(
-                  icon: const Icon(Icons.copy_all_outlined,
-                      color: AppColors.primary),
-                  onPressed: () async {
-                    await Clipboard.setData(
-                        const ClipboardData(text: teleponAdmin));
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Nomor admin disalin')),
-                      );
-                    }
-                  },
-                ),
-              ),
+          const SizedBox(height: 4),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.25,
             ),
+            itemCount: bookProvider.categories.length,
+            itemBuilder: (context, index) {
+              final cat = bookProvider.categories[index];
+              final warna = AppColors.categoryColors[
+                  index % AppColors.categoryColors.length];
+              return Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => onBukaKatalog(kategori: cat),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          warna.withOpacity(0.16),
+                          warna.withOpacity(0.32),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: warna.withOpacity(0.25)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Icon(_ikonKategori(cat), color: warna, size: 22),
+                        Text(cat,
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: warna),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 20),
 
           if (transaksiError)
             Padding(
@@ -521,162 +546,198 @@ class _BerandaContent extends StatelessWidget {
               ),
             ),
 
-          // Dashboard ringkasan — kartu bisa ditekan untuk membuka detail.
+          // Ringkasan — bisa ditekan
           Row(
             children: [
               _summaryCard(
-                'Penjualan Hari Ini',
-                formatRupiah(todayRevenue),
-                Icons.payments_outlined,
-                AppColors.successBg,
-                AppColors.success,
-                () => onNavigasi(3),
-              ),
-              const SizedBox(width: 12),
-              _summaryCard(
-                'Transaksi Hari Ini',
-                '${todayTxns.length}',
-                Icons.receipt_outlined,
-                AppColors.infoBg,
-                AppColors.info,
-                () => onNavigasi(3),
-              ),
+                  'Penjualan Hari Ini',
+                  formatRupiah(todayRevenue),
+                  Icons.payments_rounded,
+                  AppColors.successBg,
+                  AppColors.success,
+                  () => onNavigasi(3)),
+              const SizedBox(width: 10),
+              _summaryCard('Transaksi', '${todayTxns.length}',
+                  Icons.receipt_long_rounded, AppColors.infoBg, AppColors.info,
+                  () => onNavigasi(3)),
+              const SizedBox(width: 10),
+              _summaryCard('Total Buku', '${books.length}',
+                  Icons.menu_book_rounded, AppColors.primaryBg,
+                  AppColors.primary, () => onBukaKatalog()),
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              _summaryCard(
-                'Total Buku',
-                '${books.length}',
-                Icons.book_outlined,
-                AppColors.primaryBg,
-                AppColors.primary,
-                () => onBukaKatalog(),
+          GestureDetector(
+            onTap: () => onBukaKatalog(stokMenipis: true),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.warningBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.warning.withOpacity(0.3)),
               ),
-              const SizedBox(width: 12),
-              _summaryCard(
-                'Stok Menipis',
-                '${lowStockBooks.length}',
-                Icons.warning_amber_outlined,
-                AppColors.warningBg,
-                AppColors.warning,
-                () => onBukaKatalog(stokMenipis: true),
+              child: Row(
+                children: [
+                  const Icon(Icons.local_fire_department,
+                      color: AppColors.warning, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${lowStockBooks.length} novel stoknya menipis — segera cek',
+                      style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF8A5A00)),
+                    ),
+                  ),
+                  const Icon(Icons.arrow_forward_ios,
+                      size: 13, color: AppColors.warning),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Banner belanja: mengarahkan ke katalog.
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryBg,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.auto_stories,
-                      color: AppColors.primary, size: 24),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Katalog lengkap, pesanan tercatat',
-                          style: AppTextStyles.h3.copyWith(fontSize: 14)),
-                      const SizedBox(height: 2),
-                      const Text('Pilih novel favorit dan checkout dalam beberapa langkah.',
-                          style: AppTextStyles.caption),
-                    ],
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => onBukaKatalog(),
-                  child: const Text('Belanja'),
-                ),
-              ],
             ),
           ),
           const SizedBox(height: 24),
 
-          // Pintasan kategori — chip benar-benar menyaring katalog.
-          Text('Kategori', style: AppTextStyles.h2),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: bookProvider.categories.map((cat) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ActionChip(
-                    avatar: Icon(_ikonKategori(cat),
-                        size: 14, color: AppColors.primary),
-                    label: Text(cat,
-                        style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w500)),
-                    backgroundColor: AppColors.primaryBg,
-                    side: BorderSide.none,
-                    onPressed: () => onBukaKatalog(kategori: cat),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // Rekomendasi novel (dari stream `books`)
+          // === PRODUK PILIHAN: KARUSEL ===
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Produk Pilihan', style: AppTextStyles.h2),
-                  Text('Judul terbaru di katalog toko',
+                  Text('Pilihan Pembaca', style: AppTextStyles.h2),
+                  Text('Cerita yang sedang ramai dibaca',
                       style: AppTextStyles.caption),
                 ],
               ),
               TextButton(
                 onPressed: () => onBukaKatalog(),
-                child: const Text('Lihat Semua'),
+                child: const Text('Lihat semua'),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          ...recentBooks.map((book) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: BookCard(
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 208,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: recentBooks.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final book = recentBooks[index];
+                return _ProdukUnggulan(
                   book: book,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
                         builder: (_) => BookDetailPage(book: book)),
                   ),
-                  onAdd: (buku) => tambahKeKeranjangCepat(context, buku),
+                  onAdd: () => tambahKeKeranjangCepat(context, book),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Kenapa belanja di sini
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Belanja lebih mudah', style: AppTextStyles.h3),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    _fitur(Icons.inventory_2_outlined, 'Stok jelas',
+                        AppColors.primaryBg, AppColors.primary),
+                    _fitur(Icons.local_shipping_outlined, 'Data penerima',
+                        AppColors.infoBg, AppColors.info),
+                    _fitur(Icons.analytics_outlined, 'Laporan real-time',
+                        AppColors.warningBg, AppColors.warning),
+                  ],
                 ),
-              )),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Bantuan / kontak admin
+          Card(
+            color: AppColors.primaryBg,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18)),
+            child: ListTile(
+              contentPadding: const EdgeInsets.all(16),
+              leading: const CircleAvatar(
+                backgroundColor: Colors.white,
+                child: Icon(Icons.support_agent_rounded,
+                    color: AppColors.primary),
+              ),
+              title: const Text('Butuh bantuan? Hubungi admin',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text('$emailAdmin • $teleponAdmin'),
+              onTap: () async {
+                await Clipboard.setData(const ClipboardData(text: emailAdmin));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Email admin disalin')),
+                  );
+                }
+              },
+              trailing: IconButton(
+                tooltip: 'Salin nomor telepon',
+                icon: const Icon(Icons.copy_all_outlined,
+                    color: AppColors.primary),
+                onPressed: () async {
+                  await Clipboard.setData(
+                      const ClipboardData(text: teleponAdmin));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Nomor admin disalin')),
+                    );
+                  }
+                },
+              ),
+            ),
+          ),
+
+          if (isAdmin) ...[
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
+                  minimumSize: const Size(0, 48),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.add_circle_outline),
+                label: const Text('Tambah Buku Baru (Admin)'),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const BookFormPage()),
+                ),
+              ),
+            ),
+          ],
 
           if (lowStockBooks.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Segera Habis', style: AppTextStyles.h2),
                 TextButton(
                   onPressed: () => onBukaKatalog(stokMenipis: true),
-                  child: const Text('Lihat Semua'),
+                  child: const Text('Lihat semua'),
                 ),
               ],
             ),
@@ -694,44 +755,78 @@ class _BerandaContent extends StatelessWidget {
                   ),
                 )),
           ],
-          const SizedBox(height: 16),
         ],
       ),
     );
   }
 
-  Widget _aksiCepat(
-    IconData icon,
-    String label,
-    Color bg,
-    Color fg,
-    VoidCallback onTap, {
-    int badge = 0,
-  }) {
+  Widget _fitur(IconData icon, String label, Color bg, Color fg) {
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: fg, size: 22),
+          ),
+          const SizedBox(height: 8),
+          Text(label,
+              style: TextStyle(
+                  fontSize: 11, fontWeight: FontWeight.w600, color: fg),
+              textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+
+  IconData _ikonKategori(String kategori) {
+    switch (kategori) {
+      case 'Romansa':
+        return Icons.favorite_border_rounded;
+      case 'Mystery':
+        return Icons.travel_explore_rounded;
+      case 'Fantasi':
+        return Icons.auto_stories_rounded;
+      case 'Sejarah':
+        return Icons.account_balance_rounded;
+      case 'Anak':
+        return Icons.child_care_rounded;
+      default:
+        return Icons.menu_book_rounded;
+    }
+  }
+
+  Widget _summaryCard(String label, String value, IconData icon, Color bg,
+      Color fg, VoidCallback onTap) {
     return Expanded(
       child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                badge > 0
-                    ? Badge(
-                        label: Text('$badge'),
-                        child: Icon(icon, color: fg, size: 20),
-                      )
-                    : Icon(icon, color: fg, size: 20),
-                const SizedBox(height: 6),
-                Text(label,
+                Icon(icon, color: fg, size: 19),
+                const SizedBox(height: 8),
+                Text(value,
                     style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: fg),
-                    textAlign: TextAlign.center,
+                        fontSize: 14, fontWeight: FontWeight.w800, color: fg),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 2),
+                Text(label,
+                    style: TextStyle(fontSize: 9, color: fg.withOpacity(0.8)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ],
@@ -741,71 +836,145 @@ class _BerandaContent extends StatelessWidget {
       ),
     );
   }
+}
 
-  IconData _ikonKategori(String kategori) {
-    switch (kategori) {
-      case 'Romansa':
-        return Icons.favorite_border;
-      case 'Mystery':
-        return Icons.search_off;
-      case 'Fantasi':
-        return Icons.auto_stories_outlined;
-      case 'Sejarah':
-        return Icons.account_balance_outlined;
-      case 'Anak':
-        return Icons.child_care_outlined;
-      default:
-        return Icons.book_outlined;
+/// Ilustrasi tumpukan buku tanpa aset gambar — ringan untuk web.
+class _BookStackPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final books = [
+      (Colors.orange.shade300, -0.20, 0.0),
+      (AppColors.mint, 0.16, 18.0),
+      (const Color(0xFF80CBC4), -0.08, 36.0),
+    ];
+    for (final entry in books) {
+      final warna = entry.$1;
+      final sudut = entry.$2;
+      final bawah = entry.$3;
+      canvas.save();
+      canvas.translate(size.width / 2, size.height - 26 - bawah);
+      canvas.rotate(sudut);
+      final rect = RRect.fromRectAndRadius(
+        Rect.fromLTWH(-42, -56, 84, 56),
+        const Radius.circular(7),
+      );
+      canvas.drawRRect(
+        rect.shift(const Offset(0, 5)),
+        Paint()..color = Colors.black.withOpacity(0.10),
+      );
+      canvas.drawRRect(rect, Paint()..color = warna);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(-35, -49, 8, 42), const Radius.circular(3)),
+        Paint()..color = Colors.white.withOpacity(0.45),
+      );
+      for (var i = 0; i < 3; i++) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromLTWH(-20, -42 + i * 11, 42 - i * 6, 3),
+              const Radius.circular(2)),
+          Paint()..color = Colors.white.withOpacity(0.75),
+        );
+      }
+      canvas.restore();
     }
   }
 
-  Widget _summaryCard(
-    String label,
-    String value,
-    IconData icon,
-    Color bg,
-    Color fg,
-    VoidCallback onTap,
-  ) {
-    return Expanded(
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _ProdukUnggulan extends StatelessWidget {
+  final Book book;
+  final VoidCallback onTap;
+  final VoidCallback onAdd;
+
+  const _ProdukUnggulan({
+    required this.book,
+    required this.onTap,
+    required this.onAdd,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final warna = BookCard.warnaKategori(book.kategori);
+    return SizedBox(
+      width: 250,
       child: Material(
-        color: Colors.transparent,
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: fg.withOpacity(0.10),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Icon(icon, color: fg, size: 20),
-                    const Spacer(),
-                    Icon(Icons.arrow_forward_ios,
-                        size: 11, color: fg.withOpacity(0.6)),
-                  ],
+                Container(
+                  width: 72,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [warna, Color.lerp(warna, Colors.black, 0.3)!],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Center(
+                    child: Text(
+                      book.judul.isEmpty ? 'B' : book.judul[0].toUpperCase(),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 34,
+                          fontWeight: FontWeight.w800),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 6),
-                Text(value,
-                    style: TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold, color: fg),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 2),
-                Text(label,
-                    style: TextStyle(fontSize: 10, color: fg.withOpacity(0.8))),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(book.judul,
+                          style: AppTextStyles.h3.copyWith(fontSize: 13),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: 3),
+                      Text(book.penulis,
+                          style: AppTextStyles.caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis),
+                      const Spacer(),
+                      Text(formatRupiah(book.harga),
+                          style: AppTextStyles.price.copyWith(fontSize: 14)),
+                      const SizedBox(height: 6),
+                      if (book.isAvailable)
+                        SizedBox(
+                          height: 30,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              minimumSize: Size.zero,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 10),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
+                            ),
+                            icon: const Icon(Icons.add, size: 14),
+                            label: const Text('Keranjang',
+                                style: TextStyle(fontSize: 11)),
+                            onPressed: onAdd,
+                          ),
+                        )
+                      else
+                        const Text('Stok habis',
+                            style: TextStyle(
+                                fontSize: 11, color: AppColors.error)),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
