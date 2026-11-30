@@ -50,6 +50,11 @@ class AdminPage extends StatelessWidget {
               MaterialPageRoute(builder: (_) => const ReportPage()),
             ),
           ),
+          IconButton(
+            tooltip: 'Keluar',
+            icon: const Icon(Icons.logout_rounded),
+            onPressed: () => context.read<AuthProvider>().logout(),
+          ),
         ],
       ),
       body: StreamDataView<List<Book>>(
@@ -95,6 +100,21 @@ class AdminPage extends StatelessWidget {
                               style: TextStyle(
                                   color: Colors.white.withOpacity(0.85),
                                   fontSize: 13)),
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              style: TextButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  padding: EdgeInsets.zero,
+                                  minimumSize: Size.zero),
+                              icon: const Icon(Icons.logout_rounded, size: 15),
+                              label: const Text('Keluar',
+                                  style: TextStyle(fontSize: 12)),
+                              onPressed: () =>
+                                  context.read<AuthProvider>().logout(),
+                            ),
+                          ),
                         ],
                       ),
                     ),
