@@ -49,13 +49,13 @@ void main() {
     expect(find.byType(TextField), findsNWidgets(2));
   });
 
-  testWidgets('Halaman login memuat petunjuk akun simulasi', (tester) async {
+  testWidgets('Halaman login tidak menampilkan akun dan password uji', (tester) async {
     await tester.pumpWidget(_bangunAplikasi());
     await tester.pumpAndSettle();
 
-    expect(find.text('Akun uji — tekan untuk mengisi otomatis'), findsOneWidget);
-    expect(find.textContaining('annisa@toko.com'), findsOneWidget);
-    expect(find.textContaining('riwayat transaksi'), findsOneWidget);
+    expect(find.textContaining('annisa@toko.com'), findsNothing);
+    expect(find.textContaining('admin@toko.com'), findsNothing);
+    expect(find.textContaining('123456'), findsNothing);
   });
 
   testWidgets('Tombol Masuk tersedia dan aktif', (tester) async {
