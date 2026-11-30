@@ -607,27 +607,7 @@ class _BerandaContent extends StatelessWidget {
               ),
             ),
           ] else ...[
-            // Beranda pelanggan: fokus ke belanja, bukan statistik toko.
-            Row(
-              children: [
-                _summaryCard('Keranjang', '${txnProvider.cartCount}',
-                    Icons.shopping_bag_outlined, AppColors.infoBg,
-                    AppColors.info, () => onNavigasi(2)),
-                const SizedBox(width: 10),
-                _summaryCard('Pesanan Saya', '${transactions.length}',
-                    Icons.receipt_long_rounded, AppColors.successBg,
-                    AppColors.success, () => onNavigasi(3)),
-                const SizedBox(width: 10),
-                _summaryCard(
-                    'Novel Tersedia',
-                    '${books.where((b) => b.isAvailable).length}',
-                    Icons.menu_book_rounded,
-                    AppColors.primaryBg,
-                    AppColors.primary,
-                    () => onBukaKatalog()),
-              ],
-            ),
-            const SizedBox(height: 12),
+            // Beranda pelanggan langsung menuju katalog, tanpa kartu statistik.
             GestureDetector(
               onTap: () => onBukaKatalog(),
               child: Container(

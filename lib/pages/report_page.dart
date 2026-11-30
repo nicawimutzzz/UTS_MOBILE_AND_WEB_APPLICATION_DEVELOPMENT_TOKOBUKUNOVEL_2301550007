@@ -109,29 +109,31 @@ class _ReportPageState extends State<ReportPage> {
       ),
       body: Column(
         children: [
-          // Preset periode: satu ketukan untuk filter yang paling sering dipakai.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Wrap(
-              spacing: 8,
-              children: ['Hari Ini', '7 Hari', '30 Hari', 'Semua'].map((preset) {
-                return ActionChip(
-                  label: Text(preset,
-                      style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: _periodeCepat == preset
-                              ? Colors.white
-                              : AppColors.textMain)),
-                  backgroundColor: _periodeCepat == preset
-                      ? AppColors.primary
-                      : AppColors.primaryBg,
-                  side: BorderSide.none,
-                  onPressed: () => _pilihPreset(preset),
-                );
-              }).toList(),
+          // Preset periode hanya untuk laporan admin.
+          if (!widget.untukPelanggan)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Wrap(
+                spacing: 8,
+                children:
+                    ['Hari Ini', '7 Hari', '30 Hari', 'Semua'].map((preset) {
+                  return ActionChip(
+                    label: Text(preset,
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: _periodeCepat == preset
+                                ? Colors.white
+                                : AppColors.textMain)),
+                    backgroundColor: _periodeCepat == preset
+                        ? AppColors.primary
+                        : AppColors.primaryBg,
+                    side: BorderSide.none,
+                    onPressed: () => _pilihPreset(preset),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
           // Filter status hanya untuk admin/petugas toko.
           if (!widget.untukPelanggan)
             Padding(
