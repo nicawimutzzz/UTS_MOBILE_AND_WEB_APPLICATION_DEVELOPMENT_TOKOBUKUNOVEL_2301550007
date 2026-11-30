@@ -1,19 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/book.dart';
+import '../providers/transaction_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
+
+/// Tambah buku ke keranjang dari kartu produk (tanpa membuka detail).
+/// Ditempatkan di sini agar Beranda dan Katalog memakai perilaku yang sama.
+void tambahKeKeranjangCepat(BuildContext context, Book book) {
+  if (!book.isAvailable) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Stok buku ini sedang habis')),
+    );
+    return;
+  }
+  context.read<TransactionProvider>().addToCart(book, 1);
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text('${book.judul} masuk keranjang'),
+      duration: const Duration(seconds: 2),
+    ),
+  );
+}
 
 /// Kartu produk yang lebih informatif: sampul berwarna per kategori,
 /// penulis, harga, status stok, dan ajakan "Lihat detail".
 class BookCard extends StatelessWidget {
   final Book book;
   final VoidCallback? onTap;
+  /// Tombol "+" di kartu: langsung menambah 1 buku ke keranjang.
+  final ValueChanged<Book>? onAdd;
 
-  const BookCard({super.key, required this.book, this.onTap});
+  const BookCard({super.key, required this.book, this.onTap, this.onAdd});
 
-  Color _warnaKategori() {
-    switch (book.kategori) {
+  /// Warna sampul per kategori — dipakai ulang di halaman Detail Buku.
+  static Color warnaKategori(String kategori) {
+    switch (kategori) {
       case 'Romansa':
         return Colors.pink.shade400;
       case 'Mystery':
@@ -28,6 +51,8 @@ class BookCard extends StatelessWidget {
         return AppColors.primary;
     }
   }
+
+  Color _warnaKategori() => warnaKategori(book.kategori);
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +184,25 @@ class BookCard extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
+                        if (book.isAvailable && onAdd != null)
+                          Tooltip(
+                            message: 'Tambah ke keranjang',
+                            child: InkWell(
+                              onTap: () => onAdd!(book),
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 7, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(Icons.add_shopping_cart,
+                                    size: 15, color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        const SizedBox(width: 8),
                         Text(
                           'Lihat detail',
                           style: TextStyle(

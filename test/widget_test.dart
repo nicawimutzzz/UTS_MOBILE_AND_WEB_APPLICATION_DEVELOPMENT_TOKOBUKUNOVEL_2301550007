@@ -53,7 +53,7 @@ void main() {
     await tester.pumpWidget(_bangunAplikasi());
     await tester.pumpAndSettle();
 
-    expect(find.text('Akun simulasi'), findsOneWidget);
+    expect(find.text('Akun uji — tekan untuk mengisi otomatis'), findsOneWidget);
     expect(find.textContaining('annisa@toko.com'), findsOneWidget);
     expect(find.textContaining('riwayat transaksi'), findsOneWidget);
   });

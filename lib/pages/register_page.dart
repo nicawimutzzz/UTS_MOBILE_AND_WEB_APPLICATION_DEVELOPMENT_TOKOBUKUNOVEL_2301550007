@@ -60,7 +60,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 Text('Buat akun baru', style: AppTextStyles.h2, textAlign: TextAlign.center),
                 const SizedBox(height: 8),
                 Text(
-                  'Daftar sebagai pegawai toko',
+                  'Daftar sebagai pelanggan toko',
                   style: AppTextStyles.bodySecondary,
                   textAlign: TextAlign.center,
                 ),

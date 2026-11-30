@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/book.dart';
 import '../models/transaction.dart';
+import '../models/user.dart';
 import '../providers/auth_provider.dart';
 import '../providers/book_provider.dart';
+import '../providers/transaction_provider.dart';
 import '../services/layanan_firestore.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -15,9 +17,17 @@ import '../widgets/banner_mode_lokal.dart';
 import '../widgets/book_card.dart';
 import '../widgets/stream_data_view.dart';
 import 'book_detail_page.dart';
+import 'book_form_page.dart';
 import 'book_list_page.dart';
 import 'transaction_page.dart';
 import 'report_page.dart';
+
+/// Callback dari Beranda ke induk: membuka Katalog dengan filter tertentu.
+typedef BukaKatalog = void Function({
+  String? kategori,
+  String? cari,
+  bool stokMenipis,
+});
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -29,12 +39,18 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
 
-  final _pages = <Widget>[
-    const _BerandaContent(),
-    const BookListPage(),
-    const TransactionPage(),
-    const ReportPage(),
-  ];
+  void _bukaKatalog({
+    String? kategori,
+    String? cari,
+    bool stokMenipis = false,
+  }) {
+    final provider = context.read<BookProvider>();
+    provider.resetFilter(notify: false);
+    if (kategori != null) provider.setKategori(kategori);
+    if (cari != null && cari.isNotEmpty) provider.setSearch(cari);
+    if (stokMenipis) provider.setStokMenipis(true);
+    setState(() => _currentIndex = 1);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +59,18 @@ class _HomePageState extends State<HomePage> {
         children: [
           const BannerModeLokal(),
           Expanded(
-            child: IndexedStack(index: _currentIndex, children: _pages),
+            child: IndexedStack(
+              index: _currentIndex,
+              children: [
+                _BerandaContent(
+                  onNavigasi: (i) => setState(() => _currentIndex = i),
+                  onBukaKatalog: _bukaKatalog,
+                ),
+                const BookListPage(),
+                const TransactionPage(),
+                const ReportPage(),
+              ],
+            ),
           ),
         ],
       ),
@@ -53,7 +80,8 @@ class _HomePageState extends State<HomePage> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Beranda'),
           BottomNavigationBarItem(icon: Icon(Icons.book_outlined), label: 'Buku'),
-          BottomNavigationBarItem(icon: Icon(Icons.receipt_long_outlined), label: 'Transaksi'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.receipt_long_outlined), label: 'Transaksi'),
           BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), label: 'Laporan'),
         ],
       ),
@@ -67,22 +95,54 @@ class _HomePageState extends State<HomePage> {
 ///   `users/{uid}`  -> sapaan nama lengkap
 /// Semua memakai `.snapshots()` lewat kontrak `LayananTokoBuku`.
 class _BerandaContent extends StatelessWidget {
-  const _BerandaContent();
+  final ValueChanged<int> onNavigasi;
+  final BukaKatalog onBukaKatalog;
+
+  const _BerandaContent({
+    required this.onNavigasi,
+    required this.onBukaKatalog,
+  });
 
   @override
   Widget build(BuildContext context) {
     final layanan = context.read<LayananTokoBuku>();
-    final uid = context.watch<AuthProvider>().user?.id ?? '';
+    final authProvider = context.watch<AuthProvider>();
+    final pengguna = authProvider.user;
+    final uid = pengguna?.id ?? '';
+    final cartCount = context.watch<TransactionProvider>().cartCount;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Toko Buku Novel'),
         actions: [
+          IconButton(
+            tooltip: 'Cari buku',
+            icon: const Icon(Icons.search),
+            onPressed: () => onBukaKatalog(),
+          ),
+          IconButton(
+            tooltip: 'Keranjang',
+            onPressed: () => onNavigasi(2),
+            icon: Badge(
+              label: Text('$cartCount'),
+              isLabelVisible: cartCount > 0,
+              child: const Icon(Icons.shopping_cart_outlined),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Profil & bantuan',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => _tampilkanProfil(
+              context,
+              pengguna,
+              onKeluar: () => authProvider.logout(),
+            ),
+          ),
           // Minggu 9: signOut memicu authStateChanges() -> kembali ke Masuk.
           IconButton(
             tooltip: 'Keluar',
             icon: const Icon(Icons.logout),
-            onPressed: () => context.read<AuthProvider>().logout(),
+            onPressed: () => authProvider.logout(),
           ),
         ],
       ),
@@ -117,6 +177,68 @@ class _BerandaContent extends StatelessWidget {
     );
   }
 
+  void _tampilkanProfil(
+    BuildContext context,
+    User? pengguna, {
+    required VoidCallback onKeluar,
+  }) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Profil Akun'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: AppColors.primaryBg,
+                  child: Icon(Icons.person, color: AppColors.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(pengguna?.nama ?? 'Pengguna',
+                          style: AppTextStyles.h3),
+                      Text(pengguna?.email ?? '-',
+                          style: AppTextStyles.caption),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 24),
+            Text('Peran: ${pengguna?.labelPeran ?? 'Pelanggan'}',
+                style: AppTextStyles.body),
+            const SizedBox(height: 6),
+            Text('Kontak admin: $emailAdmin', style: AppTextStyles.caption),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Tutup'),
+          ),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.logout, size: 16),
+            label: const Text('Keluar'),
+            onPressed: () {
+              Navigator.pop(ctx);
+              onKeluar();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildKonten(
     BuildContext context, {
     required List<Book> books,
@@ -126,8 +248,10 @@ class _BerandaContent extends StatelessWidget {
   }) {
     final bookProvider = context.watch<BookProvider>();
     final authProvider = context.watch<AuthProvider>();
+    final txnProvider = context.watch<TransactionProvider>();
     final namaTampil =
         nama.isNotEmpty ? nama : (authProvider.user?.nama ?? 'Pengguna');
+    final isAdmin = authProvider.user?.isAdmin ?? false;
 
     final recentBooks = books.take(6).toList();
     final lowStockBooks = books.where((b) => b.isLowStock).toList();
@@ -137,8 +261,10 @@ class _BerandaContent extends StatelessWidget {
     return RefreshIndicator(
       // Stream .snapshots() sudah real-time; pull-to-refresh tetap disediakan
       // untuk memaksa pembacaan ulang bila koneksi baru pulih.
-      onRefresh: () async =>
-          Future<void>.delayed(const Duration(milliseconds: 300)),
+      onRefresh: () async {
+        await bookProvider.loadBooks();
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      },
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -224,17 +350,13 @@ class _BerandaContent extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: authProvider.user?.isAdmin ?? false
-                              ? Colors.white
-                              : Colors.white.withOpacity(0.2),
+                          color: isAdmin ? Colors.white : Colors.white.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           'Peran: ${authProvider.user?.labelPeran ?? 'Pelanggan'}',
                           style: TextStyle(
-                              color: authProvider.user?.isAdmin ?? false
-                                  ? AppColors.primary
-                                  : Colors.white,
+                              color: isAdmin ? AppColors.primary : Colors.white,
                               fontSize: 11,
                               fontWeight: FontWeight.w600),
                         ),
@@ -252,11 +374,7 @@ class _BerandaContent extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(8)),
                                 elevation: 0,
                               ),
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const BookListPage()),
-                              ),
+                              onPressed: () => onBukaKatalog(),
                               icon: const Icon(Icons.menu_book, size: 18),
                               label: const Text('Lihat Katalog'),
                             ),
@@ -271,11 +389,7 @@ class _BerandaContent extends StatelessWidget {
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8)),
                               ),
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const ReportPage()),
-                              ),
+                              onPressed: () => onNavigasi(3),
                               icon: const Icon(Icons.analytics_outlined,
                                   size: 18),
                               label: const Text('Laporan'),
@@ -291,7 +405,75 @@ class _BerandaContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // Kontak resmi toko — email admin bisa disalin dengan sekali ketuk.
+          // Pencarian cepat — menekan membuka katalog dengan field aktif.
+          InkWell(
+            onTap: () => onBukaKatalog(),
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.search, color: AppColors.textSecondary),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text('Cari judul atau penulis novel...',
+                        style: TextStyle(
+                            fontSize: 14, color: AppColors.textSecondary)),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryBg,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text('Cari',
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Pintasan aksi: semuanya bisa ditekan.
+          Row(
+            children: [
+              _aksiCepat(Icons.menu_book_outlined, 'Katalog',
+                  AppColors.primaryBg, AppColors.primary,
+                  () => onBukaKatalog()),
+              const SizedBox(width: 8),
+              _aksiCepat(Icons.shopping_cart_outlined, 'Keranjang',
+                  AppColors.infoBg, AppColors.info, () => onNavigasi(2),
+                  badge: txnProvider.cartCount),
+              const SizedBox(width: 8),
+              _aksiCepat(Icons.local_offer_outlined, 'Stok Menipis',
+                  AppColors.warningBg, AppColors.warning,
+                  () => onBukaKatalog(stokMenipis: true)),
+              if (isAdmin) ...[
+                const SizedBox(width: 8),
+                _aksiCepat(Icons.add_circle_outline, 'Tambah Buku',
+                    AppColors.successBg, AppColors.success, () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const BookFormPage()),
+                  );
+                }),
+              ],
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Kontak resmi toko — email & telepon bisa disalin dengan sekali ketuk.
           Card(
             color: AppColors.primaryBg,
             shape: RoundedRectangleBorder(
@@ -310,6 +492,22 @@ class _BerandaContent extends StatelessWidget {
                   );
                 }
               },
+              trailing: Tooltip(
+                message: 'Salin nomor telepon',
+                child: IconButton(
+                  icon: const Icon(Icons.copy_all_outlined,
+                      color: AppColors.primary),
+                  onPressed: () async {
+                    await Clipboard.setData(
+                        const ClipboardData(text: teleponAdmin));
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Nomor admin disalin')),
+                      );
+                    }
+                  },
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -323,7 +521,7 @@ class _BerandaContent extends StatelessWidget {
               ),
             ),
 
-          // Dashboard ringkasan
+          // Dashboard ringkasan — kartu bisa ditekan untuk membuka detail.
           Row(
             children: [
               _summaryCard(
@@ -332,6 +530,7 @@ class _BerandaContent extends StatelessWidget {
                 Icons.payments_outlined,
                 AppColors.successBg,
                 AppColors.success,
+                () => onNavigasi(3),
               ),
               const SizedBox(width: 12),
               _summaryCard(
@@ -340,6 +539,7 @@ class _BerandaContent extends StatelessWidget {
                 Icons.receipt_outlined,
                 AppColors.infoBg,
                 AppColors.info,
+                () => onNavigasi(3),
               ),
             ],
           ),
@@ -352,6 +552,7 @@ class _BerandaContent extends StatelessWidget {
                 Icons.book_outlined,
                 AppColors.primaryBg,
                 AppColors.primary,
+                () => onBukaKatalog(),
               ),
               const SizedBox(width: 12),
               _summaryCard(
@@ -360,22 +561,66 @@ class _BerandaContent extends StatelessWidget {
                 Icons.warning_amber_outlined,
                 AppColors.warningBg,
                 AppColors.warning,
+                () => onBukaKatalog(stokMenipis: true),
               ),
             ],
           ),
+          const SizedBox(height: 16),
+
+          // Banner belanja: mengarahkan ke katalog.
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.auto_stories,
+                      color: AppColors.primary, size: 24),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Katalog lengkap, pesanan tercatat',
+                          style: AppTextStyles.h3.copyWith(fontSize: 14)),
+                      const SizedBox(height: 2),
+                      const Text('Pilih novel favorit dan checkout dalam beberapa langkah.',
+                          style: AppTextStyles.caption),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => onBukaKatalog(),
+                  child: const Text('Belanja'),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 24),
 
-          // Pintasan kategori
+          // Pintasan kategori — chip benar-benar menyaring katalog.
           Text('Kategori', style: AppTextStyles.h2),
           const SizedBox(height: 8),
           SizedBox(
-            height: 36,
+            height: 40,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: bookProvider.categories.map((cat) {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: Chip(
+                  child: ActionChip(
                     avatar: Icon(_ikonKategori(cat),
                         size: 14, color: AppColors.primary),
                     label: Text(cat,
@@ -383,6 +628,7 @@ class _BerandaContent extends StatelessWidget {
                             fontSize: 12, fontWeight: FontWeight.w500)),
                     backgroundColor: AppColors.primaryBg,
                     side: BorderSide.none,
+                    onPressed: () => onBukaKatalog(kategori: cat),
                   ),
                 );
               }).toList(),
@@ -403,14 +649,12 @@ class _BerandaContent extends StatelessWidget {
                 ],
               ),
               TextButton(
-                onPressed: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const BookListPage())),
+                onPressed: () => onBukaKatalog(),
                 child: const Text('Lihat Semua'),
               ),
             ],
           ),
           const SizedBox(height: 8),
-
           ...recentBooks.map((book) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: BookCard(
@@ -420,9 +664,80 @@ class _BerandaContent extends StatelessWidget {
                     MaterialPageRoute(
                         builder: (_) => BookDetailPage(book: book)),
                   ),
+                  onAdd: (buku) => tambahKeKeranjangCepat(context, buku),
                 ),
               )),
+
+          if (lowStockBooks.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Segera Habis', style: AppTextStyles.h2),
+                TextButton(
+                  onPressed: () => onBukaKatalog(stokMenipis: true),
+                  child: const Text('Lihat Semua'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ...lowStockBooks.take(3).map((book) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: BookCard(
+                    book: book,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => BookDetailPage(book: book)),
+                    ),
+                    onAdd: (buku) => tambahKeKeranjangCepat(context, buku),
+                  ),
+                )),
+          ],
+          const SizedBox(height: 16),
         ],
+      ),
+    );
+  }
+
+  Widget _aksiCepat(
+    IconData icon,
+    String label,
+    Color bg,
+    Color fg,
+    VoidCallback onTap, {
+    int badge = 0,
+  }) {
+    return Expanded(
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(
+              children: [
+                badge > 0
+                    ? Badge(
+                        label: Text('$badge'),
+                        child: Icon(icon, color: fg, size: 20),
+                      )
+                    : Icon(icon, color: fg, size: 20),
+                const SizedBox(height: 6),
+                Text(label,
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: fg),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -445,33 +760,55 @@ class _BerandaContent extends StatelessWidget {
   }
 
   Widget _summaryCard(
-      String label, String value, IconData icon, Color bg, Color fg) {
+    String label,
+    String value,
+    IconData icon,
+    Color bg,
+    Color fg,
+    VoidCallback onTap,
+  ) {
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: bg,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: fg.withOpacity(0.10),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: fg.withOpacity(0.10),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: fg, size: 20),
-            const SizedBox(height: 6),
-            Text(value,
-                style: TextStyle(
-                    fontSize: 17, fontWeight: FontWeight.bold, color: fg)),
-            const SizedBox(height: 2),
-            Text(label,
-                style: TextStyle(fontSize: 10, color: fg.withOpacity(0.8))),
-          ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(icon, color: fg, size: 20),
+                    const Spacer(),
+                    Icon(Icons.arrow_forward_ios,
+                        size: 11, color: fg.withOpacity(0.6)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(value,
+                    style: TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold, color: fg),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 2),
+                Text(label,
+                    style: TextStyle(fontSize: 10, color: fg.withOpacity(0.8))),
+              ],
+            ),
+          ),
         ),
       ),
     );

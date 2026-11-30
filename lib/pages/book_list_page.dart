@@ -18,11 +18,31 @@ class BookListPage extends StatefulWidget {
 }
 
 class _BookListPageState extends State<BookListPage> {
-  final _searchController = TextEditingController();
+  late final TextEditingController _searchController;
   String _urutan = 'default';
 
   @override
+  void initState() {
+    super.initState();
+    final provider = context.read<BookProvider>();
+    _searchController =
+        TextEditingController(text: provider.searchQuery);
+    // Beranda bisa mengirim kata kunci/kategori lewat provider. Jaga agar
+    // field pencarian ikut berubah meski halaman ini sudah dibuat sebelumnya
+    // di dalam IndexedStack.
+    provider.addListener(_sinkronkanCari);
+  }
+
+  void _sinkronkanCari() {
+    final nilai = context.read<BookProvider>().searchQuery;
+    if (_searchController.text != nilai) {
+      _searchController.text = nilai;
+    }
+  }
+
+  @override
   void dispose() {
+    context.read<BookProvider>().removeListener(_sinkronkanCari);
     _searchController.dispose();
     super.dispose();
   }
@@ -113,25 +133,64 @@ class _BookListPageState extends State<BookListPage> {
                     ),
                   ),
                 ),
-                PopupMenuButton<String>(
-                  tooltip: 'Urutkan produk',
-                  icon: const Icon(Icons.sort, color: AppColors.primary),
-                  onSelected: (nilai) => setState(() => _urutan = nilai),
-                  itemBuilder: (ctx) => const [
-                    PopupMenuItem(
-                        value: 'default', child: Text('Urutan bawaan')),
-                    PopupMenuItem(
-                        value: 'harga_asc', child: Text('Harga terendah')),
-                    PopupMenuItem(
-                        value: 'harga_desc', child: Text('Harga tertinggi')),
-                    PopupMenuItem(value: 'judul', child: Text('Judul A–Z')),
-                    PopupMenuItem(value: 'stok', child: Text('Stok terbanyak')),
-                  ],
+                Tooltip(
+                  message: 'Urutkan produk',
+                  child: PopupMenuButton<String>(
+                    icon: const Icon(Icons.sort, color: AppColors.primary),
+                    onSelected: (nilai) => setState(() => _urutan = nilai),
+                    itemBuilder: (ctx) => const [
+                      PopupMenuItem(
+                          value: 'default', child: Text('Urutan bawaan')),
+                      PopupMenuItem(
+                          value: 'harga_asc', child: Text('Harga terendah')),
+                      PopupMenuItem(
+                          value: 'harga_desc', child: Text('Harga tertinggi')),
+                      PopupMenuItem(value: 'judul', child: Text('Judul A–Z')),
+                      PopupMenuItem(value: 'stok', child: Text('Stok terbanyak')),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                FilterChip(
+                  avatar: const Icon(Icons.warning_amber_outlined, size: 15),
+                  label: const Text('Stok menipis'),
+                  selected: provider.hanyaStokMenipis,
+                  onSelected: (aktif) =>
+                      provider.setStokMenipis(aktif),
+                  selectedColor: AppColors.warningBg,
+                  checkmarkColor: AppColors.warning,
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    color: provider.hanyaStokMenipis
+                        ? AppColors.warning
+                        : AppColors.textMain,
+                  ),
+                  backgroundColor: Colors.white,
+                  side: BorderSide(color: AppColors.border),
+                ),
+                const Spacer(),
+                if (provider.searchQuery.isNotEmpty ||
+                    provider.selectedKategori != 'Semua' ||
+                    provider.hanyaStokMenipis ||
+                    _urutan != 'default')
+                  TextButton.icon(
+                    onPressed: () {
+                      provider.resetFilter();
+                      setState(() => _urutan = 'default');
+                    },
+                    icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
+                    label: const Text('Hapus filter'),
+                  ),
+              ],
+            ),
+          ),
 
           // Minggu 10: daftar buku REAL-TIME dari collection `books`.
           // Pencarian & filter kategori dilakukan di sisi Dart, TIDAK
@@ -145,7 +204,21 @@ class _BookListPageState extends State<BookListPage> {
               ikonKosong: Icons.search_off,
               builder: (context, daftar) {
                 final hasil = _terapkanFilter(daftar, provider);
-                return ListView.builder(
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 4),
+                      child: Text(
+                        '${hasil.length} buku ditemukan'
+                        '${provider.selectedKategori == 'Semua' ? '' : ' • ${provider.selectedKategori}'}',
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.textSecondary),
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   itemCount: hasil.length,
                   itemBuilder: (context, index) {
@@ -160,6 +233,8 @@ class _BookListPageState extends State<BookListPage> {
                             MaterialPageRoute(
                                 builder: (_) => BookDetailPage(book: book)),
                           ),
+                          onAdd: (buku) =>
+                              tambahKeKeranjangCepat(context, buku),
                         ),
                         if (isAdmin)
                           Padding(
@@ -192,6 +267,9 @@ class _BookListPageState extends State<BookListPage> {
                       ],
                     );
                   },
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -245,7 +323,8 @@ class _BookListPageState extends State<BookListPage> {
       final cocokCari = q.isEmpty ||
           b.judul.toLowerCase().contains(q) ||
           b.penulis.toLowerCase().contains(q);
-      return cocokKategori && cocokCari;
+      final cocokStok = !provider.hanyaStokMenipis || b.isLowStock;
+      return cocokKategori && cocokCari && cocokStok;
     }).toList();
 
     switch (_urutan) {

@@ -12,6 +12,7 @@ class BookProvider extends ChangeNotifier {
   bool _isLoading = false;
   String _searchQuery = '';
   String _selectedKategori = 'Semua';
+  bool _hanyaStokMenipis = false;
   String _errorMessage = '';
 
   BookProvider(this._bookRepository);
@@ -20,6 +21,7 @@ class BookProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String get searchQuery => _searchQuery;
   String get selectedKategori => _selectedKategori;
+  bool get hanyaStokMenipis => _hanyaStokMenipis;
   String get errorMessage => _errorMessage;
   List<String> get categories => ['Semua', ...mockCategories];
 
@@ -50,6 +52,21 @@ class BookProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setStokMenipis(bool aktif) {
+    _hanyaStokMenipis = aktif;
+    _applyFilters();
+    notifyListeners();
+  }
+
+  /// Dipakai tombol "Hapus filter" di katalog dan pintasan di beranda.
+  void resetFilter({bool notify = true}) {
+    _searchQuery = '';
+    _selectedKategori = 'Semua';
+    _hanyaStokMenipis = false;
+    _applyFilters();
+    if (notify) notifyListeners();
+  }
+
   void _applyFilters() {
     _filteredBooks = _books.where((book) {
       final matchKategori =
@@ -57,7 +74,8 @@ class BookProvider extends ChangeNotifier {
       final matchSearch = _searchQuery.isEmpty ||
           book.judul.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           book.penulis.toLowerCase().contains(_searchQuery.toLowerCase());
-      return matchKategori && matchSearch;
+      final matchStok = !_hanyaStokMenipis || book.isLowStock;
+      return matchKategori && matchSearch && matchStok;
     }).toList();
   }
 

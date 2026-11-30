@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/transaction.dart';
 import '../providers/auth_provider.dart';
@@ -19,6 +20,32 @@ class ReportPage extends StatefulWidget {
 class _ReportPageState extends State<ReportPage> {
   DateTime? _fromDate;
   DateTime? _toDate;
+  String? _periodeCepat;
+
+  void _pilihPreset(String preset) {
+    final hariIni = DateTime(DateTime.now().year, DateTime.now().month,
+        DateTime.now().day);
+    setState(() {
+      _periodeCepat = preset;
+      switch (preset) {
+        case 'Hari Ini':
+          _fromDate = hariIni;
+          _toDate = hariIni;
+          break;
+        case '7 Hari':
+          _fromDate = hariIni.subtract(const Duration(days: 6));
+          _toDate = hariIni;
+          break;
+        case '30 Hari':
+          _fromDate = hariIni.subtract(const Duration(days: 29));
+          _toDate = hariIni;
+          break;
+        default:
+          _fromDate = null;
+          _toDate = null;
+      }
+    });
+  }
 
   Future<void> _pickDate(BuildContext context, bool isFrom) async {
     final picked = await showDatePicker(
@@ -29,6 +56,7 @@ class _ReportPageState extends State<ReportPage> {
     );
     if (picked != null) {
       setState(() {
+        _periodeCepat = null;
         if (isFrom) {
           _fromDate = picked;
         } else {
@@ -46,9 +74,48 @@ class _ReportPageState extends State<ReportPage> {
     final isAdmin = pengguna?.isAdmin ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Laporan Penjualan')),
+      appBar: AppBar(
+        title: const Text('Laporan Penjualan'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Chip(
+              avatar: Icon(isAdmin ? Icons.admin_panel_settings : Icons.person,
+                  size: 14, color: Colors.white),
+              label: Text(isAdmin ? 'Admin • Semua Toko' : 'Pelanggan • Saya',
+                  style: const TextStyle(
+                      fontSize: 11, fontWeight: FontWeight.w600)),
+              backgroundColor: Colors.white.withOpacity(0.18),
+              side: BorderSide.none,
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
+          // Preset periode: satu ketukan untuk filter yang paling sering dipakai.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Wrap(
+              spacing: 8,
+              children: ['Hari Ini', '7 Hari', '30 Hari', 'Semua'].map((preset) {
+                return ActionChip(
+                  label: Text(preset,
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: _periodeCepat == preset
+                              ? Colors.white
+                              : AppColors.textMain)),
+                  backgroundColor: _periodeCepat == preset
+                      ? AppColors.primary
+                      : AppColors.primaryBg,
+                  side: BorderSide.none,
+                  onPressed: () => _pilihPreset(preset),
+                );
+              }).toList(),
+            ),
+          ),
           // Filter periode (diterapkan di sisi Dart, bukan query Firestore)
           Padding(
             padding: const EdgeInsets.all(16),
@@ -177,7 +244,35 @@ class _ReportPageState extends State<ReportPage> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () async {
+                final ringkasan = hitungRingkasan(transactions);
+                await Clipboard.setData(ClipboardData(
+                  text: 'Laporan Penjualan Toko Buku Novel\n'
+                      'Periode: ${_fromDate == null ? 'Semua' : formatTanggal(_fromDate!)}'
+                      ' s/d ${_toDate == null ? 'Sekarang' : formatTanggal(_toDate!)}\n'
+                      'Pendapatan: ${formatRupiah(ringkasan['totalPendapatan'] as int)}\n'
+                      'Transaksi: ${ringkasan['jumlahTransaksi']}\n'
+                      'Buku terjual: ${ringkasan['totalBukuTerjual']}',
+                ));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Ringkasan laporan disalin')),
+                  );
+                }
+              },
+              icon: const Icon(Icons.copy_all_outlined, size: 15),
+              label: const Text('Salin ringkasan',
+                  style: TextStyle(fontSize: 12)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -57,6 +57,12 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<bool> resetPassword(String email) async {
+    await _auth.sendPasswordResetEmail(email: email.trim());
+    return true;
+  }
+
+  @override
   User? get currentUser => _dariFirebaseUser(_auth.currentUser);
 
   User? _dariFirebaseUser(fb.User? firebaseUser, {String? nama}) {

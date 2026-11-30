@@ -90,6 +90,28 @@ class AuthProvider extends ChangeNotifier {
     return false;
   }
 
+  /// Lupa kata sandi: email reset dikirim oleh Firebase Authentication.
+  Future<bool> resetPassword(String email) async {
+    _errorMessage = '';
+    notifyListeners();
+    try {
+      final berhasil = await _authRepository.resetPassword(email.trim());
+      if (!berhasil) {
+        _errorMessage = 'Gagal mengirim tautan reset kata sandi';
+      }
+      notifyListeners();
+      return berhasil;
+    } on AuthFailure catch (e) {
+      _errorMessage = e.pesan;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      _errorMessage = 'Gagal mengirim email. Periksa alamat email Anda.';
+      notifyListeners();
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     await _authRepository.logout();
     _user = null;

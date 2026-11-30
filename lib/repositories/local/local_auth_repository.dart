@@ -64,6 +64,12 @@ class LocalAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<bool> resetPassword(String email) async {
+    // Mode lokal (widget test) tidak mengirim email sungguhan.
+    return _users.any((u) => u.email == email.trim());
+  }
+
+  @override
   Future<void> logout() async {
     _currentUser = null;
     _perubahan.add(null);

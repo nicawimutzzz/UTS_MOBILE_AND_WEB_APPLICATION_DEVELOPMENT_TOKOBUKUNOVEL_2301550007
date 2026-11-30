@@ -7,6 +7,7 @@ import '../theme/app_button_styles.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
 import 'home_page.dart';
+import 'report_page.dart';
 
 class TransactionConfirmPage extends StatelessWidget {
   const TransactionConfirmPage({super.key});
@@ -74,16 +75,35 @@ class TransactionConfirmPage extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 32),
-              ElevatedButton(
-                style: AppButtonStyles.primary,
-                onPressed: () {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (_) => const HomePage()),
-                    (route) => false,
-                  );
-                },
-                child: const Text('Selesai'),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: AppButtonStyles.outline,
+                      icon: const Icon(Icons.receipt_long_outlined, size: 17),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ReportPage()),
+                      ),
+                      label: const Text('Lihat Transaksi'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      style: AppButtonStyles.primary,
+                      icon: const Icon(Icons.shopping_bag_outlined, size: 17),
+                      onPressed: () {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (_) => const HomePage()),
+                          (route) => false,
+                        );
+                      },
+                      label: const Text('Belanja Lagi'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

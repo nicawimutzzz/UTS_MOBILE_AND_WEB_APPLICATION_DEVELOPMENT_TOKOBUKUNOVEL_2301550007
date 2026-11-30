@@ -14,6 +14,7 @@ import 'repositories/firebase/firebase_transaction_repository.dart';
 import 'repositories/local/mock_data.dart';
 import 'services/layanan_firestore.dart';
 import 'services/layanan_lokal.dart';
+import 'utils/akun_admin.dart';
 import 'utils/mode_aplikasi.dart';
 
 /// Minggu 9: main menjadi async, Firebase diinisialisasi SEBELUM runApp.
@@ -77,13 +78,17 @@ Future<void> main() async {
         email: pengguna.email ?? '',
         namaLengkap: pengguna.displayName,
       );
-      await layanan.isiBukuAwalJikaKosong();
-      // Lengkapi katalog B016–B024 hanya jika belum ada. Buku buatan admin
-      // tidak akan ditimpa karena pengecekan memakai ID dokumen.
-      final yangAda = await layanan.ambilDaftarBuku();
-      final idAda = yangAda.map((b) => b.id).toSet();
-      for (final buku in katalogTambahan) {
-        if (!idAda.contains(buku.id)) await layanan.tambahBuku(buku);
+      // Hanya admin (atau mode lokal) yang boleh mengisi katalog. Pelanggan
+      // cukup membaca koleksi `books`; aturan Firestore juga membatasi tulis.
+      if (emailAdalahAdmin(pengguna.email ?? '') || layanan is LayananLokal) {
+        await layanan.isiBukuAwalJikaKosong();
+        // Lengkapi katalog B016–B024 hanya jika belum ada. Buku buatan admin
+        // tidak akan ditimpa karena pengecekan memakai ID dokumen.
+        final yangAda = await layanan.ambilDaftarBuku();
+        final idAda = yangAda.map((b) => b.id).toSet();
+        for (final buku in katalogTambahan) {
+          if (!idAda.contains(buku.id)) await layanan.tambahBuku(buku);
+        }
       }
       // Mode Lokal saja: isi 3 transaksi contoh agar halaman Laporan/Riwayat
       // tidak kosong saat pertama kali dipakai. Tidak menyentuh Firestore.

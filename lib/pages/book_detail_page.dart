@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/book.dart';
 import '../providers/auth_provider.dart';
@@ -8,8 +9,10 @@ import '../theme/app_colors.dart';
 import '../theme/app_button_styles.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
+import '../widgets/book_card.dart';
 import '../widgets/quantity_picker.dart';
 import 'book_form_page.dart';
+import 'checkout_page.dart';
 import 'transaction_page.dart';
 
 class BookDetailPage extends StatefulWidget {
@@ -35,6 +38,22 @@ class _BookDetailPageState extends State<BookDetailPage> {
         title: Text(book.judul,
             maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(
+            tooltip: 'Salin info buku',
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(
+                text: '${book.judul} — ${book.penulis}\n'
+                    '${formatRupiah(book.harga)} • Stok ${book.stok}\n'
+                    '${book.deskripsi}',
+              ));
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Info buku disalin')),
+                );
+              }
+            },
+          ),
           if (isAdmin) ...[
             IconButton(
               tooltip: 'Ubah buku',
@@ -58,18 +77,68 @@ class _BookDetailPageState extends State<BookDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Sampul
+            // Sampul bergaya sesuai kategori
             Center(
-              child: Container(
-                width: 160,
-                height: 220,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: const Icon(Icons.book, size: 64, color: AppColors.primaryLight),
-              ),
+              child: Builder(builder: (context) {
+                final warna = BookCard.warnaKategori(book.kategori);
+                final inisial = book.judul.trim().isEmpty
+                    ? 'B'
+                    : book.judul.trim()[0].toUpperCase();
+                return Container(
+                  width: 160,
+                  height: 220,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        warna,
+                        Color.lerp(warna, Colors.black, 0.3) ?? warna,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: [
+                      BoxShadow(
+                        color: warna.withOpacity(0.3),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    children: [
+                      Center(
+                        child: Text(
+                          inisial,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 76,
+                              fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      Positioned(
+                        left: 12,
+                        bottom: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.22),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            book.kategori.toUpperCase(),
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             ),
             const SizedBox(height: 20),
             // Kategori
@@ -123,19 +192,41 @@ class _BookDetailPageState extends State<BookDetailPage> {
                 ],
               ),
               const SizedBox(height: 16),
-              ElevatedButton(
-                style: AppButtonStyles.primary,
-                onPressed: () {
-                  txnProvider.addToCart(book, _qty);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('${book.judul} ($_qty) ditambah ke keranjang'),
-                      duration: const Duration(seconds: 2),
-                    ),
-                  );
-                  Navigator.pop(context);
-                },
-                child: const Text('Tambah ke Keranjang'),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  style: AppButtonStyles.primary,
+                  icon: const Icon(Icons.flash_on_outlined, size: 18),
+                  onPressed: () {
+                    txnProvider.addToCart(book, _qty);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const CheckoutPage()),
+                    );
+                  },
+                  label: const Text('Beli Sekarang'),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: AppButtonStyles.outline,
+                  icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
+                  onPressed: () {
+                    txnProvider.addToCart(book, _qty);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content:
+                            Text('${book.judul} ($_qty) ditambah ke keranjang'),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                    Navigator.pop(context);
+                  },
+                  label: const Text('Tambah ke Keranjang'),
+                ),
               ),
             ] else ...[
               ElevatedButton(

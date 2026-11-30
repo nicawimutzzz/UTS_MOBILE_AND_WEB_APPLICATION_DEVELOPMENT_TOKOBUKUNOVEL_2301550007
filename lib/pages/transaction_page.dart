@@ -7,6 +7,7 @@ import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/quantity_picker.dart';
+import 'book_list_page.dart';
 import 'checkout_page.dart';
 
 class TransactionPage extends StatefulWidget {
@@ -22,12 +23,29 @@ class _TransactionPageState extends State<TransactionPage> {
     final provider = context.watch<TransactionProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Transaksi Penjualan')),
+      appBar: AppBar(
+        title: const Text('Keranjang Belanja'),
+        actions: [
+          if (!provider.isCartEmpty)
+            TextButton.icon(
+              onPressed: () => _konfirmasiKosongkan(context, provider),
+              icon: const Icon(Icons.delete_sweep_outlined,
+                  color: Colors.white, size: 18),
+              label: const Text('Kosongkan',
+                  style: TextStyle(color: Colors.white, fontSize: 13)),
+            ),
+        ],
+      ),
       body: provider.isCartEmpty
-          ? const EmptyState(
+          ? EmptyState(
               title: 'Keranjang masih kosong',
-              subtitle: 'Pilih buku dari Daftar Buku untuk menambahkan',
+              subtitle: 'Pilih novel favoritmu dari katalog, lalu checkout di sini.',
               icon: Icons.shopping_cart_outlined,
+              actionLabel: 'Jelajahi Buku',
+              onAction: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BookListPage()),
+              ),
             )
           : Column(
               children: [
@@ -117,16 +135,35 @@ class _TransactionPageState extends State<TransactionPage> {
                       const SizedBox(height: 12),
                       provider.isLoading
                           ? const Center(child: CircularProgressIndicator())
-                          : ElevatedButton(
-                              style: AppButtonStyles.primary,
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) => const CheckoutPage()),
-                                );
-                              },
-                              child: const Text('Lanjut Checkout'),
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                OutlinedButton.icon(
+                                  style: AppButtonStyles.outline,
+                                  icon: const Icon(Icons.add_shopping_cart_outlined,
+                                      size: 18),
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => const BookListPage()),
+                                  ),
+                                  label: const Text('Tambah Buku Lain'),
+                                ),
+                                const SizedBox(height: 10),
+                                ElevatedButton.icon(
+                                  style: AppButtonStyles.primary,
+                                  icon: const Icon(Icons.local_shipping_outlined,
+                                      size: 18),
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (_) => const CheckoutPage()),
+                                    );
+                                  },
+                                  label: const Text('Lanjut Checkout'),
+                                ),
+                              ],
                             ),
                     ],
                   ),
@@ -134,5 +171,35 @@ class _TransactionPageState extends State<TransactionPage> {
               ],
             ),
     );
+  }
+
+  Future<void> _konfirmasiKosongkan(
+    BuildContext context,
+    TransactionProvider provider,
+  ) async {
+    final setuju = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Kosongkan keranjang?'),
+        content: const Text('Semua buku yang dipilih akan dikeluarkan dari keranjang.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Kosongkan'),
+          ),
+        ],
+      ),
+    );
+    if (setuju != true || !context.mounted) return;
+    provider.clearCart();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Keranjang dikosongkan')),
+      );
+    }
   }
 }
