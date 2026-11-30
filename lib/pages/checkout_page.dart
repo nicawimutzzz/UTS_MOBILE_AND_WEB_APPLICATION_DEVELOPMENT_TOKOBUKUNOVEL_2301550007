@@ -8,6 +8,7 @@ import '../theme/app_button_styles.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
+import '../utils/metode_pembayaran.dart';
 import '../utils/validators.dart';
 import 'transaction_confirm_page.dart';
 
@@ -29,6 +30,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _kota = TextEditingController();
   final _kodePos = TextEditingController();
   final _catatan = TextEditingController();
+  String _metode = bayarTransfer;
 
   @override
   void initState() {
@@ -63,7 +65,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
 
     final provider = context.read<TransactionProvider>();
-    final berhasil = await provider.checkout(user, pemesanan: info);
+    final berhasil = await provider.checkout(
+      user,
+      pemesanan: info,
+      metodePembayaran: _metode,
+    );
     if (!mounted) return;
 
     if (berhasil) {
@@ -97,6 +103,28 @@ class _CheckoutPageState extends State<CheckoutPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _ringkasan(provider),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.infoBg,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.info_outline,
+                        size: 16, color: AppColors.info),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Setelah checkout, status pesanan dimulai dari '
+                        '"Menunggu" dan diperbarui oleh admin.',
+                        style: TextStyle(fontSize: 12, color: AppColors.info),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 20),
               Text('Data Penerima', style: AppTextStyles.h2),
               const SizedBox(height: 12),
@@ -180,6 +208,67 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 ),
               ),
               const SizedBox(height: 24),
+              Text('Metode Pembayaran', style: AppTextStyles.h2),
+              const SizedBox(height: 4),
+              Text('Pilih satu metode untuk pesanan ini',
+                  style: AppTextStyles.caption),
+              const SizedBox(height: 12),
+              ...daftarMetodePembayaran.map((metode) {
+                final aktif = metode.id == _metode;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: InkWell(
+                    onTap: () => setState(() => _metode = metode.id),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: aktif ? AppColors.primaryBg : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: aktif ? AppColors.primary : AppColors.border,
+                          width: aktif ? 1.6 : 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(metode.ikon,
+                              color: aktif
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(metode.nama,
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: aktif
+                                            ? AppColors.primaryDark
+                                            : AppColors.textMain)),
+                                Text(metode.keterangan,
+                                    style: AppTextStyles.caption),
+                              ],
+                            ),
+                          ),
+                          Radio<String>(
+                            value: metode.id,
+                            groupValue: _metode,
+                            activeColor: AppColors.primary,
+                            onChanged: (v) {
+                              if (v != null) setState(() => _metode = v);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              const SizedBox(height: 16),
               provider.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : ElevatedButton(

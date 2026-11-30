@@ -7,6 +7,8 @@ import '../models/user.dart';
 import '../repositories/book_repository.dart';
 import '../repositories/transaction_repository.dart';
 import '../utils/aturan_bisnis.dart';
+import '../utils/metode_pembayaran.dart';
+import '../utils/status_pesanan.dart';
 
 class TransactionProvider extends ChangeNotifier {
   final TransactionRepository _transactionRepository;
@@ -96,7 +98,11 @@ class TransactionProvider extends ChangeNotifier {
     return null;
   }
 
-  Future<bool> checkout(User user, {CheckoutInfo? pemesanan}) async {
+  Future<bool> checkout(
+    User user, {
+    CheckoutInfo? pemesanan,
+    String metodePembayaran = bayarTransfer,
+  }) async {
     final validationError = await validateCart();
     if (validationError != null) {
       _errorMessage = validationError;
@@ -121,8 +127,9 @@ class TransactionProvider extends ChangeNotifier {
         items: List.from(_cart),
         total: total,
         tanggal: DateTime.now(),
-        status: 'selesai',
+        status: statusMenunggu,
         userId: user.id,
+        metodePembayaran: metodePembayaran,
         pemesanan: pemesanan,
       );
 
@@ -138,8 +145,9 @@ class TransactionProvider extends ChangeNotifier {
         items: List.from(_cart),
         total: total,
         tanggal: DateTime.now(),
-        status: 'selesai',
+        status: statusMenunggu,
         userId: user.id,
+        metodePembayaran: metodePembayaran,
         pemesanan: pemesanan,
       );
 

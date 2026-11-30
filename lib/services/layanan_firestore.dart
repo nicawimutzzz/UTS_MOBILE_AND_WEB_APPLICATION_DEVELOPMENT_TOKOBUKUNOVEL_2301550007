@@ -126,6 +126,9 @@ abstract class LayananTokoBuku {
 
   /// Hak akses admin: semua transaksi lintas akun (dipakai tab Laporan).
   Stream<List<Transaction>> streamSemuaTransaksi();
+
+  /// Admin mengubah status pesanan: menunggu → diproses → dikirim → selesai.
+  Future<void> ubahStatusTransaksi(String id, String status);
 }
 
 // ============================================================================
@@ -301,6 +304,14 @@ class LayananFirestore implements LayananTokoBuku {
       .snapshots()
       .map(_transaksiDariQuery);
 
+  @override
+  Future<void> ubahStatusTransaksi(String id, String status) async {
+    await _db.collection(koleksiTransactions).doc(id).update({
+      'status': status,
+      'diubah_pada': FieldValue.serverTimestamp(),
+    });
+  }
+
   // --- Helper: konversi + urutkan di sisi Dart (bukan orderBy Firestore) ---
   List<Book> _bukuDariSnapshot(QuerySnapshot<Map<String, dynamic>> snap) =>
       _bukuDariQuery(snap);
@@ -451,8 +462,9 @@ class LayananMemori implements LayananTokoBuku {
       items: txn.items,
       total: txn.total,
       tanggal: DateTime.now(),
-      status: 'selesai',
+      status: txn.status,
       userId: txn.userId,
+      metodePembayaran: txn.metodePembayaran,
       pemesanan: txn.pemesanan,
     ));
     _transaksiStream.add(List<Transaction>.from(_transaksi));
@@ -475,6 +487,14 @@ class LayananMemori implements LayananTokoBuku {
   Stream<List<Transaction>> streamSemuaTransaksi() async* {
     yield List<Transaction>.from(_transaksi);
     yield* _transaksiStream.stream;
+  }
+
+  @override
+  Future<void> ubahStatusTransaksi(String id, String status) async {
+    final indeks = _transaksi.indexWhere((t) => t.id == id);
+    if (indeks < 0) return;
+    _transaksi[indeks] = _transaksi[indeks].copyWith(status: status);
+    _transaksiStream.add(List<Transaction>.from(_transaksi));
   }
 
   void tutup() {

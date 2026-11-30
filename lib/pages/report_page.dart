@@ -7,7 +7,10 @@ import '../services/layanan_firestore.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
+import '../utils/metode_pembayaran.dart';
 import '../utils/ringkasan.dart';
+import '../utils/status_pesanan.dart';
+import '../widgets/status_pesanan_timeline.dart';
 import '../widgets/stream_data_view.dart';
 
 class ReportPage extends StatefulWidget {
@@ -21,6 +24,7 @@ class _ReportPageState extends State<ReportPage> {
   DateTime? _fromDate;
   DateTime? _toDate;
   String? _periodeCepat;
+  String _statusFilter = 'semua';
 
   void _pilihPreset(String preset) {
     final hariIni = DateTime(DateTime.now().year, DateTime.now().month,
@@ -116,6 +120,34 @@ class _ReportPageState extends State<ReportPage> {
               }).toList(),
             ),
           ),
+          // Filter status pesanan
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Wrap(
+              spacing: 8,
+              children: ['semua', ...daftarStatusPesanan].map((s) {
+                final aktif = _statusFilter == s;
+                final warna =
+                    s == 'semua' ? AppColors.primary : warnaStatusPesanan(s);
+                return ChoiceChip(
+                  label: Text(
+                    s == 'semua' ? 'Semua status' : labelStatusPesanan(s),
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: aktif ? Colors.white : warna),
+                  ),
+                  selected: aktif,
+                  selectedColor: warna,
+                  backgroundColor: s == 'semua'
+                      ? AppColors.primaryBg
+                      : latarStatusPesanan(s),
+                  side: BorderSide.none,
+                  onSelected: (_) => setState(() => _statusFilter = s),
+                );
+              }).toList(),
+            ),
+          ),
           // Filter periode (diterapkan di sisi Dart, bukan query Firestore)
           Padding(
             padding: const EdgeInsets.all(16),
@@ -197,15 +229,13 @@ class _ReportPageState extends State<ReportPage> {
               stream: isAdmin
                   ? layanan.streamSemuaTransaksi()
                   : layanan.streamTransaksiSaya(uid),
-              isEmpty: (sumber) =>
-                  filterTanggal(sumber, from: _fromDate, to: _toDate).isEmpty,
+              isEmpty: (sumber) => _terapkanFilter(sumber).isEmpty,
               judulKosong: 'Belum ada transaksi',
               subKosong: 'Transaksi yang dicatat akan muncul di sini '
                   'secara otomatis tanpa memuat ulang halaman',
               ikonKosong: Icons.receipt_long_outlined,
               builder: (context, sumber) {
-                final transactions =
-                    filterTanggal(sumber, from: _fromDate, to: _toDate);
+                final transactions = _terapkanFilter(sumber);
                 final ringkasan = hitungRingkasan(transactions);
                 return _buildIsi(
                   transactions,
@@ -219,6 +249,15 @@ class _ReportPageState extends State<ReportPage> {
         ],
       ),
     );
+  }
+
+  List<Transaction> _terapkanFilter(List<Transaction> sumber) {
+    final mengikutTanggal =
+        filterTanggal(sumber, from: _fromDate, to: _toDate);
+    if (_statusFilter == 'semua') return mengikutTanggal;
+    return mengikutTanggal
+        .where((t) => t.status == _statusFilter)
+        .toList();
   }
 
   Widget _buildIsi(
@@ -292,10 +331,33 @@ class _ReportPageState extends State<ReportPage> {
                   title: Text(txn.id,
                       style: AppTextStyles.h3.copyWith(fontSize: 14)),
                   subtitle: Text(
-                      '${formatTanggal(txn.tanggal)} • ${txn.pemesanan?.nama ?? '${txn.items.length} item'}'),
+                      '${formatTanggal(txn.tanggal)} • ${txn.pemesanan?.nama ?? '${txn.items.length} item'}\n'
+                      '${labelMetodePembayaran(txn.metodePembayaran)}'),
                   onTap: () => _tampilkanDetail(context, txn),
-                  trailing: Text(formatRupiah(txn.total),
-                      style: AppTextStyles.price.copyWith(fontSize: 14)),
+                  trailing: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(formatRupiah(txn.total),
+                          style: AppTextStyles.price.copyWith(fontSize: 14)),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: latarStatusPesanan(txn.status),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          labelStatusPesanan(txn.status),
+                          style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: warnaStatusPesanan(txn.status)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -307,6 +369,8 @@ class _ReportPageState extends State<ReportPage> {
 
   void _tampilkanDetail(BuildContext context, Transaction txn) {
     final info = txn.pemesanan;
+    final isAdmin = context.read<AuthProvider>().user?.isAdmin ?? false;
+    final berikutnya = statusBerikutnya(txn.status);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -318,6 +382,19 @@ class _ReportPageState extends State<ReportPage> {
             children: [
               Text('Tanggal: ${formatTanggal(txn.tanggal)}',
                   style: AppTextStyles.bodySecondary),
+              const SizedBox(height: 12),
+              Text('Status Pesanan', style: AppTextStyles.h3),
+              const SizedBox(height: 8),
+              StatusPesananTimeline(status: txn.status),
+              const SizedBox(height: 4),
+              Text(deskripsiStatusPesanan(txn.status),
+                  style: AppTextStyles.caption),
+              const SizedBox(height: 12),
+              Text('Pembayaran: ${labelMetodePembayaran(txn.metodePembayaran)}',
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary)),
               const SizedBox(height: 12),
               Text('Penerima', style: AppTextStyles.h3),
               Text(info == null ? 'Data tidak tersedia' : info.nama),
@@ -338,6 +415,12 @@ class _ReportPageState extends State<ReportPage> {
           ),
         ),
         actions: [
+          if (isAdmin && berikutnya != null)
+            ElevatedButton.icon(
+              icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+              label: Text('Ubah ke ${labelStatusPesanan(berikutnya)}'),
+              onPressed: () => _ubahStatus(ctx, txn, berikutnya),
+            ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Tutup'),
@@ -345,6 +428,33 @@ class _ReportPageState extends State<ReportPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _ubahStatus(
+    BuildContext dialogContext,
+    Transaction txn,
+    String statusBaru,
+  ) async {
+    final layanan = context.read<LayananTokoBuku>();
+    try {
+      await layanan.ubahStatusTransaksi(txn.id, statusBaru);
+      if (!mounted) return;
+      if (dialogContext.mounted) Navigator.pop(dialogContext);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              '${txn.id} sekarang ${labelStatusPesanan(statusBaru).toLowerCase()}'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal mengubah status: $e'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
   }
 
   Widget _summaryCard(

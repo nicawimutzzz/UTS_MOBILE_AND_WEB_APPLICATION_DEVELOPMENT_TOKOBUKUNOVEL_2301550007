@@ -192,4 +192,10 @@ class LayananLokal implements LayananTokoBuku {
   @override
   Stream<List<Transaction>> streamSemuaTransaksi() =>
       _memori.streamSemuaTransaksi();
+
+  @override
+  Future<void> ubahStatusTransaksi(String id, String status) async {
+    await _memori.ubahStatusTransaksi(id, status);
+    await _simpan();
+  }
 }

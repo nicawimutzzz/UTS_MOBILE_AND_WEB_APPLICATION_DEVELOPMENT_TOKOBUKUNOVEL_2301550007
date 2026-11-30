@@ -15,7 +15,9 @@ import 'package:tokobukunovel/repositories/local/local_book_repository.dart';
 import 'package:tokobukunovel/repositories/local/local_transaction_repository.dart';
 import 'package:tokobukunovel/services/layanan_firestore.dart';
 import 'package:tokobukunovel/utils/auth_errors.dart';
+import 'package:tokobukunovel/utils/metode_pembayaran.dart';
 import 'package:tokobukunovel/utils/ringkasan.dart';
+import 'package:tokobukunovel/utils/status_pesanan.dart';
 
 /// Minggu 9, hal. 23: test memakai `halamanAwal` supaya tidak membuka
 /// auth gate yang bergantung pada Firebase.initializeApp().
@@ -279,6 +281,37 @@ void main() {
       final hasil = transaksiHariIni(contoh(), DateTime(2026, 11, 16));
       expect(hasil.length, 1);
       expect(hasil.first.total, 170000);
+    });
+  });
+
+  group('Status pesanan & metode pembayaran', () {
+    test('dokumen Firestore menyimpan status dan metode pembayaran', () {
+      final txn = Transaction(
+        id: 'T-STATUS',
+        items: const [
+          TransactionItem(
+              bookId: 'B001', judul: 'Bumi Manusia', qty: 1, harga: 85000)
+        ],
+        total: 85000,
+        tanggal: DateTime(2026, 11, 30),
+        status: statusMenunggu,
+        userId: 'u1',
+        metodePembayaran: bayarQris,
+      );
+      final peta = txn.toMap();
+      expect(peta['status'], statusMenunggu);
+      expect(peta['metode_pembayaran'], bayarQris);
+
+      final hasilBaca = Transaction.fromMap(peta, 'T-STATUS');
+      expect(hasilBaca.status, statusMenunggu);
+      expect(hasilBaca.metodePembayaran, bayarQris);
+    });
+
+    test('status berikutnya mengikuti alur menunggu → selesai', () {
+      expect(statusBerikutnya(statusMenunggu), statusDiproses);
+      expect(statusBerikutnya(statusDiproses), statusDikirim);
+      expect(statusBerikutnya(statusDikirim), statusSelesai);
+      expect(statusBerikutnya(statusSelesai), isNull);
     });
   });
 }

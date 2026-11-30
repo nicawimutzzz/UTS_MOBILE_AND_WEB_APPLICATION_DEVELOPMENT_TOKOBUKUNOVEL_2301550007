@@ -45,7 +45,12 @@ service cloud.firestore {
                       adalahAdmin());
       allow create: if sudahLogin() &&
                        request.resource.data.id_pengguna == request.auth.uid;
-      allow update, delete: if false;
+      // Admin boleh memajukan status: menunggu → diproses → dikirim → selesai.
+      allow update: if adalahAdmin() &&
+                       request.resource.data.diff(resource.data)
+                           .affectedKeys()
+                           .hasOnly(['status', 'diubah_pada']);
+      allow delete: if false;
     }
   }
 }

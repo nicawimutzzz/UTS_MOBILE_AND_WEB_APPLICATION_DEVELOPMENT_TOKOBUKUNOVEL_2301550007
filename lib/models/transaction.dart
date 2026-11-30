@@ -1,5 +1,7 @@
 import 'checkout_info.dart';
 import 'transaction_item.dart';
+import '../utils/metode_pembayaran.dart';
+import '../utils/status_pesanan.dart';
 
 class Transaction {
   final String id;
@@ -8,6 +10,9 @@ class Transaction {
   final DateTime tanggal;
   final String status;
   final String userId;
+
+  /// Metode pembayaran yang dipilih pelanggan saat checkout.
+  final String metodePembayaran;
 
   /// Data pemesan dari halaman Checkout. Null untuk transaksi lama/contoh.
   final CheckoutInfo? pemesanan;
@@ -19,8 +24,25 @@ class Transaction {
     required this.tanggal,
     required this.status,
     required this.userId,
+    this.metodePembayaran = bayarTransfer,
     this.pemesanan,
   });
+
+  Transaction copyWith({
+    String? status,
+    String? metodePembayaran,
+  }) {
+    return Transaction(
+      id: id,
+      items: items,
+      total: total,
+      tanggal: tanggal,
+      status: status ?? this.status,
+      userId: userId,
+      metodePembayaran: metodePembayaran ?? this.metodePembayaran,
+      pemesanan: pemesanan,
+    );
+  }
 
   factory Transaction.fromJson(Map<String, dynamic> json) {
     return Transaction(
@@ -30,8 +52,10 @@ class Transaction {
           .toList(),
       total: json['total'] as int,
       tanggal: DateTime.parse(json['tanggal'] as String),
-      status: json['status'] as String,
+      status: json['status'] as String? ?? statusMenunggu,
       userId: json['userId'] as String,
+      metodePembayaran:
+          json['metodePembayaran'] as String? ?? bayarTransfer,
       pemesanan: json['pemesanan'] == null
           ? null
           : CheckoutInfo.fromJson(
@@ -46,6 +70,7 @@ class Transaction {
         'tanggal': tanggal.toIso8601String(),
         'status': status,
         'userId': userId,
+        'metodePembayaran': metodePembayaran,
         'pemesanan': pemesanan?.toJson(),
       };
 
@@ -60,6 +85,7 @@ class Transaction {
         'total': total,
         'tanggal': tanggal.toIso8601String(),
         'status': status,
+        'metode_pembayaran': metodePembayaran,
         'penerima': pemesanan?.toMap(),
       };
 
@@ -73,8 +99,9 @@ class Transaction {
       items: items,
       total: (map['total'] as num?)?.toInt() ?? 0,
       tanggal: _parseTanggal(map['tanggal']),
-      status: (map['status'] as String?) ?? 'selesai',
+      status: (map['status'] as String?) ?? statusMenunggu,
       userId: (map['id_pengguna'] as String?) ?? '',
+      metodePembayaran: (map['metode_pembayaran'] as String?) ?? bayarTransfer,
       pemesanan: penerima == null
           ? null
           : CheckoutInfo.fromMap(Map<String, dynamic>.from(penerima as Map)),

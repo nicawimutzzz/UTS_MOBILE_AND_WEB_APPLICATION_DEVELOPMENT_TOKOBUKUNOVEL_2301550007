@@ -6,6 +6,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_button_styles.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
+import '../utils/metode_pembayaran.dart';
+import '../utils/status_pesanan.dart';
+import '../widgets/status_pesanan_timeline.dart';
 import 'home_page.dart';
 import 'report_page.dart';
 
@@ -19,10 +22,10 @@ class TransactionConfirmPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Konfirmasi Transaksi'), automaticallyImplyLeading: false),
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Icon sukses
               Container(
@@ -45,6 +48,74 @@ class TransactionConfirmPage extends StatelessWidget {
               const SizedBox(height: 32),
               if (txn != null) ...[
                 _infoCard(txn.id, formatTanggal(txn.tanggal)),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.timeline,
+                              size: 17, color: AppColors.primary),
+                          const SizedBox(width: 6),
+                          const Text('Status Pesanan',
+                              style: AppTextStyles.h3),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: latarStatusPesanan(txn.status),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              labelStatusPesanan(txn.status),
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: warnaStatusPesanan(txn.status)),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      StatusPesananTimeline(status: txn.status),
+                      const SizedBox(height: 10),
+                      Text(deskripsiStatusPesanan(txn.status),
+                          style: AppTextStyles.caption),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryBg,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.payment_outlined,
+                          size: 17, color: AppColors.primary),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Pembayaran: ${labelMetodePembayaran(txn.metodePembayaran)}',
+                        style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryDark),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 12),
                 if (txn.pemesanan != null) ...[
                   _pemesananCard(txn.pemesanan!),
