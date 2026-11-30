@@ -14,7 +14,10 @@ import '../widgets/status_pesanan_timeline.dart';
 import '../widgets/stream_data_view.dart';
 
 class ReportPage extends StatefulWidget {
-  const ReportPage({super.key});
+  /// true = halaman "Pesanan Saya" untuk pelanggan (tanpa alat admin).
+  final bool untukPelanggan;
+
+  const ReportPage({super.key, this.untukPelanggan = false});
 
   @override
   State<ReportPage> createState() => _ReportPageState();
@@ -79,14 +82,23 @@ class _ReportPageState extends State<ReportPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Laporan Penjualan'),
+        title: Text(widget.untukPelanggan
+            ? 'Pesanan Saya'
+            : 'Laporan Penjualan'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Chip(
-              avatar: Icon(isAdmin ? Icons.admin_panel_settings : Icons.person,
-                  size: 14, color: Colors.white),
-              label: Text(isAdmin ? 'Admin • Semua Toko' : 'Pelanggan • Saya',
+              avatar: Icon(
+                  widget.untukPelanggan
+                      ? Icons.person_outline
+                      : Icons.admin_panel_settings,
+                  size: 14,
+                  color: Colors.white),
+              label: Text(
+                  widget.untukPelanggan
+                      ? 'Pelanggan'
+                      : (isAdmin ? 'Admin • Semua Toko' : 'Penjualan Saya'),
                   style: const TextStyle(
                       fontSize: 11, fontWeight: FontWeight.w600)),
               backgroundColor: Colors.white.withOpacity(0.18),
@@ -272,45 +284,54 @@ class _ReportPageState extends State<ReportPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              _summaryCard('Pendapatan', formatRupiah(pendapatan),
-                  Icons.payments, AppColors.successBg, AppColors.success),
+              _summaryCard(
+                  widget.untukPelanggan ? 'Total Belanja' : 'Pendapatan',
+                  formatRupiah(pendapatan),
+                  Icons.payments,
+                  AppColors.successBg,
+                  AppColors.success),
               const SizedBox(width: 12),
-              _summaryCard('Transaksi', '$jumlah', Icons.receipt,
-                  AppColors.infoBg, AppColors.info),
+              _summaryCard(widget.untukPelanggan ? 'Pesanan' : 'Transaksi',
+                  '$jumlah', Icons.receipt, AppColors.infoBg, AppColors.info),
               const SizedBox(width: 12),
-              _summaryCard('Buku Terjual', '$bukuTerjual', Icons.book,
-                  AppColors.primaryBg, AppColors.primary),
+              _summaryCard(
+                  widget.untukPelanggan ? 'Buku Dibeli' : 'Buku Terjual',
+                  '$bukuTerjual',
+                  Icons.book,
+                  AppColors.primaryBg,
+                  AppColors.primary),
             ],
           ),
         ),
         const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () async {
-                final ringkasan = hitungRingkasan(transactions);
-                await Clipboard.setData(ClipboardData(
-                  text: 'Laporan Penjualan Toko Buku Novel\n'
-                      'Periode: ${_fromDate == null ? 'Semua' : formatTanggal(_fromDate!)}'
-                      ' s/d ${_toDate == null ? 'Sekarang' : formatTanggal(_toDate!)}\n'
-                      'Pendapatan: ${formatRupiah(ringkasan['totalPendapatan'] as int)}\n'
-                      'Transaksi: ${ringkasan['jumlahTransaksi']}\n'
-                      'Buku terjual: ${ringkasan['totalBukuTerjual']}',
-                ));
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Ringkasan laporan disalin')),
-                  );
-                }
-              },
-              icon: const Icon(Icons.copy_all_outlined, size: 15),
-              label: const Text('Salin ringkasan',
-                  style: TextStyle(fontSize: 12)),
+        if (!widget.untukPelanggan)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () async {
+                  final ringkasan = hitungRingkasan(transactions);
+                  await Clipboard.setData(ClipboardData(
+                    text: 'Laporan Penjualan Toko Buku Novel\n'
+                        'Periode: ${_fromDate == null ? 'Semua' : formatTanggal(_fromDate!)}'
+                        ' s/d ${_toDate == null ? 'Sekarang' : formatTanggal(_toDate!)}\n'
+                        'Pendapatan: ${formatRupiah(ringkasan['totalPendapatan'] as int)}\n'
+                        'Transaksi: ${ringkasan['jumlahTransaksi']}\n'
+                        'Buku terjual: ${ringkasan['totalBukuTerjual']}',
+                  ));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Ringkasan laporan disalin')),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.copy_all_outlined, size: 15),
+                label: const Text('Salin ringkasan',
+                    style: TextStyle(fontSize: 12)),
+              ),
             ),
           ),
-        ),
         const SizedBox(height: 4),
         Expanded(
           child: ListView.builder(

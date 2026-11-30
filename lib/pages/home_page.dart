@@ -16,6 +16,7 @@ import '../utils/ringkasan.dart';
 import '../widgets/banner_mode_lokal.dart';
 import '../widgets/book_card.dart';
 import '../widgets/stream_data_view.dart';
+import 'admin_page.dart';
 import 'book_detail_page.dart';
 import 'book_form_page.dart';
 import 'book_list_page.dart';
@@ -53,6 +54,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = context.watch<AuthProvider>().user?.isAdmin ?? false;
     return Scaffold(
       body: Column(
         children: [
@@ -67,7 +69,9 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const BookListPage(),
                 const TransactionPage(),
-                const ReportPage(),
+                isAdmin
+                    ? const AdminPage()
+                    : const ReportPage(untukPelanggan: true),
               ],
             ),
           ),
@@ -86,15 +90,18 @@ class _HomePageState extends State<HomePage> {
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
           onTap: (i) => setState(() => _currentIndex = i),
-          items: const [
-            BottomNavigationBarItem(
+          items: [
+            const BottomNavigationBarItem(
                 icon: Icon(Icons.home_rounded), label: 'Beranda'),
             BottomNavigationBarItem(
                 icon: Icon(Icons.menu_book_rounded), label: 'Buku'),
             BottomNavigationBarItem(
                 icon: Icon(Icons.shopping_bag_outlined), label: 'Keranjang'),
             BottomNavigationBarItem(
-                icon: Icon(Icons.insights_outlined), label: 'Laporan'),
+                icon: Icon(isAdmin
+                    ? Icons.admin_panel_settings_outlined
+                    : Icons.insights_outlined),
+                label: isAdmin ? 'Kelola' : 'Pesanan'),
           ],
         ),
       ),
