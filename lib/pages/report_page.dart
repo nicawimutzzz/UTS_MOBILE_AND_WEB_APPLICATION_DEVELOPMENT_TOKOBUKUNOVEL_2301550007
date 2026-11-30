@@ -132,34 +132,35 @@ class _ReportPageState extends State<ReportPage> {
               }).toList(),
             ),
           ),
-          // Filter status pesanan
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Wrap(
-              spacing: 8,
-              children: ['semua', ...daftarStatusPesanan].map((s) {
-                final aktif = _statusFilter == s;
-                final warna =
-                    s == 'semua' ? AppColors.primary : warnaStatusPesanan(s);
-                return ChoiceChip(
-                  label: Text(
-                    s == 'semua' ? 'Semua status' : labelStatusPesanan(s),
-                    style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: aktif ? Colors.white : warna),
-                  ),
-                  selected: aktif,
-                  selectedColor: warna,
-                  backgroundColor: s == 'semua'
-                      ? AppColors.primaryBg
-                      : latarStatusPesanan(s),
-                  side: BorderSide.none,
-                  onSelected: (_) => setState(() => _statusFilter = s),
-                );
-              }).toList(),
+          // Filter status hanya untuk admin/petugas toko.
+          if (!widget.untukPelanggan)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Wrap(
+                spacing: 8,
+                children: ['semua', ...daftarStatusPesanan].map((s) {
+                  final aktif = _statusFilter == s;
+                  final warna =
+                      s == 'semua' ? AppColors.primary : warnaStatusPesanan(s);
+                  return ChoiceChip(
+                    label: Text(
+                      s == 'semua' ? 'Semua status' : labelStatusPesanan(s),
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: aktif ? Colors.white : warna),
+                    ),
+                    selected: aktif,
+                    selectedColor: warna,
+                    backgroundColor: s == 'semua'
+                        ? AppColors.primaryBg
+                        : latarStatusPesanan(s),
+                    side: BorderSide.none,
+                    onSelected: (_) => setState(() => _statusFilter = s),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
           // Filter periode (diterapkan di sisi Dart, bukan query Firestore)
           Padding(
             padding: const EdgeInsets.all(16),

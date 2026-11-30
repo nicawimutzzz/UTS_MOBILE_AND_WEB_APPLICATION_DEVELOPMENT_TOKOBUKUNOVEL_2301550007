@@ -544,7 +544,7 @@ class _BerandaContent extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          if (transaksiError)
+          if (transaksiError && isAdmin)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
@@ -553,56 +553,111 @@ class _BerandaContent extends StatelessWidget {
               ),
             ),
 
-          // Ringkasan — bisa ditekan
-          Row(
-            children: [
-              _summaryCard(
-                  'Penjualan Hari Ini',
-                  formatRupiah(todayRevenue),
-                  Icons.payments_rounded,
-                  AppColors.successBg,
-                  AppColors.success,
-                  () => onNavigasi(3)),
-              const SizedBox(width: 10),
-              _summaryCard('Transaksi', '${todayTxns.length}',
-                  Icons.receipt_long_rounded, AppColors.infoBg, AppColors.info,
-                  () => onNavigasi(3)),
-              const SizedBox(width: 10),
-              _summaryCard('Total Buku', '${books.length}',
-                  Icons.menu_book_rounded, AppColors.primaryBg,
-                  AppColors.primary, () => onBukaKatalog()),
-            ],
-          ),
-          const SizedBox(height: 12),
-          GestureDetector(
-            onTap: () => onBukaKatalog(stokMenipis: true),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: AppColors.warningBg,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.warning.withOpacity(0.3)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.local_fire_department,
-                      color: AppColors.warning, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      '${lowStockBooks.length} novel stoknya menipis — segera cek',
-                      style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF8A5A00)),
+          if (isAdmin) ...[
+            // Ringkasan penjualan khusus admin.
+            Row(
+              children: [
+                _summaryCard(
+                    'Penjualan Hari Ini',
+                    formatRupiah(todayRevenue),
+                    Icons.payments_rounded,
+                    AppColors.successBg,
+                    AppColors.success,
+                    () => onNavigasi(3)),
+                const SizedBox(width: 10),
+                _summaryCard('Transaksi', '${todayTxns.length}',
+                    Icons.receipt_long_rounded, AppColors.infoBg,
+                    AppColors.info, () => onNavigasi(3)),
+                const SizedBox(width: 10),
+                _summaryCard('Total Buku', '${books.length}',
+                    Icons.menu_book_rounded, AppColors.primaryBg,
+                    AppColors.primary, () => onBukaKatalog()),
+              ],
+            ),
+            const SizedBox(height: 12),
+            GestureDetector(
+              onTap: () => onBukaKatalog(stokMenipis: true),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.warningBg,
+                  borderRadius: BorderRadius.circular(14),
+                  border:
+                      Border.all(color: AppColors.warning.withOpacity(0.3)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.local_fire_department,
+                        color: AppColors.warning, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '${lowStockBooks.length} novel stoknya menipis — segera cek',
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF8A5A00)),
+                      ),
                     ),
-                  ),
-                  const Icon(Icons.arrow_forward_ios,
-                      size: 13, color: AppColors.warning),
-                ],
+                    const Icon(Icons.arrow_forward_ios,
+                        size: 13, color: AppColors.warning),
+                  ],
+                ),
               ),
             ),
-          ),
+          ] else ...[
+            // Beranda pelanggan: fokus ke belanja, bukan statistik toko.
+            Row(
+              children: [
+                _summaryCard('Keranjang', '${txnProvider.cartCount}',
+                    Icons.shopping_bag_outlined, AppColors.infoBg,
+                    AppColors.info, () => onNavigasi(2)),
+                const SizedBox(width: 10),
+                _summaryCard('Pesanan Saya', '${transactions.length}',
+                    Icons.receipt_long_rounded, AppColors.successBg,
+                    AppColors.success, () => onNavigasi(3)),
+                const SizedBox(width: 10),
+                _summaryCard(
+                    'Novel Tersedia',
+                    '${books.where((b) => b.isAvailable).length}',
+                    Icons.menu_book_rounded,
+                    AppColors.primaryBg,
+                    AppColors.primary,
+                    () => onBukaKatalog()),
+              ],
+            ),
+            const SizedBox(height: 12),
+            GestureDetector(
+              onTap: () => onBukaKatalog(),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.mint.withOpacity(0.45),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.auto_stories,
+                        color: AppColors.primary, size: 20),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text(
+                        'Temukan novel favoritmu berikutnya',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryDark),
+                      ),
+                    ),
+                    const Icon(Icons.arrow_forward_ios,
+                        size: 13, color: AppColors.primary),
+                  ],
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
 
           // === PRODUK PILIHAN: KARUSEL ===
@@ -736,7 +791,7 @@ class _BerandaContent extends StatelessWidget {
             ),
           ],
 
-          if (lowStockBooks.isNotEmpty) ...[
+          if (isAdmin && lowStockBooks.isNotEmpty) ...[
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
