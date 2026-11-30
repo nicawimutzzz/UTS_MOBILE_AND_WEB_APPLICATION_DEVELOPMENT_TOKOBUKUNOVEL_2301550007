@@ -1,11 +1,11 @@
 {
-    "name": "tokobukunovel",
-    "short_name": "tokobukunovel",
+    "name": "Toko Buku Novel",
+    "short_name": "Toko Buku Novel",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7F8F3",
+    "theme_color": "#2E7D32",
+    "description": "Toko Buku Novel — katalog novel, checkout dengan pilihan pembayaran, dan pelacakan status pesanan.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
