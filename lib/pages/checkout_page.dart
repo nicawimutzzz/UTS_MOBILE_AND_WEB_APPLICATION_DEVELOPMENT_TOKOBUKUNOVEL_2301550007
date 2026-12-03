@@ -190,7 +190,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
               Text('Data Penerima', style: AppTextStyles.h2),
               const SizedBox(height: 4),
               const Text(
-                'Field bertanda * wajib diisi. Batasan ditunjukkan merah di bawah field.',
+                'Field bertanda * wajib diisi. Batasan merah terlihat sebelum tombol ditekan (v3).',
                 style: TextStyle(fontSize: 11, color: _warnaError),
               ),
               const SizedBox(height: 12),
