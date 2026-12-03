@@ -72,10 +72,24 @@ class _CheckoutPageState extends State<CheckoutPage> {
       borderSide: const BorderSide(color: AppColors.border),
     );
     return InputDecoration(
-      labelText: label,
+      // Bintang merah + syarat merah terlihat walau field masih kosong,
+      // jadi pengguna langsung tahu batasannya sebelum menekan tombol.
+      label: RichText(
+        text: TextSpan(
+          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          children: [
+            TextSpan(text: label),
+            const TextSpan(
+              text: ' *',
+              style: TextStyle(
+                  color: _warnaError, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ),
       helperText: petunjuk,
-      helperStyle:
-          const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+      helperStyle: const TextStyle(
+          fontSize: 11, color: _warnaError, fontWeight: FontWeight.w600),
       prefixIcon: Icon(ikon, color: AppColors.primary),
       alignLabelWithHint: alignHint,
       errorStyle: const TextStyle(
@@ -174,6 +188,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
               ),
               const SizedBox(height: 20),
               Text('Data Penerima', style: AppTextStyles.h2),
+              const SizedBox(height: 4),
+              const Text(
+                'Field bertanda * wajib diisi. Batasan ditunjukkan merah di bawah field.',
+                style: TextStyle(fontSize: 11, color: _warnaError),
+              ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _nama,

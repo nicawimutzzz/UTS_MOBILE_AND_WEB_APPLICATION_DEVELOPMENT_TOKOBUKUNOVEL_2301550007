@@ -370,6 +370,7 @@ void main() {
     expect(find.text('No. HP / WhatsApp tidak boleh kosong'), findsOneWidget);
     expect(find.textContaining('Lengkapi data ini sebelum checkout'),
         findsOneWidget);
+    expect(find.textContaining('Field bertanda * wajib diisi'), findsOneWidget);
 
     await tester.enterText(telepon, '12345');
     await tester.pumpAndSettle();
