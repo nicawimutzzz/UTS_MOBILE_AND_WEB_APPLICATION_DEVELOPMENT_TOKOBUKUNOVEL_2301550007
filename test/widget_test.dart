@@ -366,6 +366,11 @@ void main() {
     final telepon = find.byType(TextFormField).at(1);
     expect(telepon, findsOneWidget);
 
+    // Error langsung muncul tanpa menyentuh field atau menekan tombol.
+    expect(find.text('No. HP / WhatsApp tidak boleh kosong'), findsOneWidget);
+    expect(find.textContaining('Lengkapi data ini sebelum checkout'),
+        findsOneWidget);
+
     await tester.enterText(telepon, '12345');
     await tester.pumpAndSettle();
 

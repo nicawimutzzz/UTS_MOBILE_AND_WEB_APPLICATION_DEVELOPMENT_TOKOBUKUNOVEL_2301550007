@@ -32,10 +32,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _catatan = TextEditingController();
   String _metode = bayarTransfer;
 
-  /// Field yang sudah disentuh pengguna. Dipakai supaya error merah muncul
-  /// saat mengisi, bukan baru setelah tombol checkout ditekan.
-  final Set<String> _touched = {};
-
   static const Color _warnaError = Color(0xFFC62828);
 
   @override
@@ -64,8 +60,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
         validateKota(_kota.text),
         validateKodePos(_kodePos.text),
       ].whereType<String>().toList();
-
-  void _sentuh(String field) => setState(() => _touched.add(field));
 
   InputDecoration _dekorasi(
     String label,
@@ -101,7 +95,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   Future<void> _proses() async {
-    setState(() => _touched.addAll(['nama', 'telepon', 'alamat', 'kota', 'kodePos']));
     if (!_formKey.currentState!.validate()) return;
     final user = context.read<AuthProvider>().user;
     if (user == null) return;
@@ -150,7 +143,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
+          /// Error merah langsung terlihat saat halaman dibuka, tanpa perlu
+          /// menyentuh field atau menekan tombol "Buat Pesanan".
+          autovalidateMode: AutovalidateMode.always,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -182,7 +177,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _nama,
-                onChanged: (_) => _sentuh('nama'),
+                onChanged: (_) => setState(() {}),
                 decoration: _dekorasi(
                   'Nama lengkap penerima',
                   Icons.person_outline,
@@ -194,7 +189,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
               TextFormField(
                 controller: _telepon,
                 keyboardType: TextInputType.phone,
-                onChanged: (_) => _sentuh('telepon'),
+                onChanged: (_) => setState(() {}),
                 decoration: _dekorasi(
                   'No. HP / WhatsApp',
                   Icons.phone_outlined,
@@ -206,7 +201,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
               TextFormField(
                 controller: _alamat,
                 maxLines: 3,
-                onChanged: (_) => _sentuh('alamat'),
+                onChanged: (_) => setState(() {}),
                 decoration: _dekorasi(
                   'Alamat lengkap',
                   Icons.home_outlined,
@@ -221,7 +216,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   Expanded(
                     child: TextFormField(
                       controller: _kota,
-                      onChanged: (_) => _sentuh('kota'),
+                      onChanged: (_) => setState(() {}),
                       decoration: _dekorasi(
                         'Kota',
                         Icons.location_city_outlined,
@@ -234,7 +229,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     child: TextFormField(
                       controller: _kodePos,
                       keyboardType: TextInputType.number,
-                      onChanged: (_) => _sentuh('kodePos'),
+                      onChanged: (_) => setState(() {}),
                       decoration: _dekorasi(
                         'Kode pos',
                         Icons.markunread_mailbox_outlined,
@@ -333,10 +328,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
-  /// Panel merah ringkas yang muncul saat pengguna mulai mengisi form dan
-  /// masih ada data yang belum memenuhi syarat.
+  /// Panel merah ringkas yang langsung muncul saat halaman checkout dibuka
+  /// selama masih ada data yang belum memenuhi syarat.
   Widget _ringkasanValidasi() {
-    if (_touched.isEmpty) return const SizedBox.shrink();
     final masalah = _daftarMasalah;
     if (masalah.isEmpty) return const SizedBox.shrink();
 
