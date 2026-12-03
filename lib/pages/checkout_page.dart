@@ -32,6 +32,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _catatan = TextEditingController();
   String _metode = bayarTransfer;
 
+  /// Field yang sudah disentuh pengguna. Dipakai supaya error merah muncul
+  /// saat mengisi, bukan baru setelah tombol checkout ditekan.
+  final Set<String> _touched = {};
+
+  static const Color _warnaError = Color(0xFFC62828);
+
   @override
   void initState() {
     super.initState();
@@ -50,7 +56,52 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.dispose();
   }
 
+  /// Daftar masalah yang masih menghalangi checkout.
+  List<String> get _daftarMasalah => [
+        validateNamaPenerima(_nama.text),
+        validateTelepon(_telepon.text),
+        validateAlamat(_alamat.text),
+        validateKota(_kota.text),
+        validateKodePos(_kodePos.text),
+      ].whereType<String>().toList();
+
+  void _sentuh(String field) => setState(() => _touched.add(field));
+
+  InputDecoration _dekorasi(
+    String label,
+    IconData ikon, {
+    String? petunjuk,
+    bool alignHint = false,
+  }) {
+    final dasar = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: AppColors.border),
+    );
+    return InputDecoration(
+      labelText: label,
+      helperText: petunjuk,
+      helperStyle:
+          const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+      prefixIcon: Icon(ikon, color: AppColors.primary),
+      alignLabelWithHint: alignHint,
+      errorStyle: const TextStyle(
+          fontSize: 11, color: _warnaError, fontWeight: FontWeight.w600),
+      border: dasar,
+      enabledBorder: dasar,
+      focusedBorder: dasar.copyWith(
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+      ),
+      errorBorder: dasar.copyWith(
+        borderSide: const BorderSide(color: _warnaError),
+      ),
+      focusedErrorBorder: dasar.copyWith(
+        borderSide: const BorderSide(color: _warnaError, width: 1.6),
+      ),
+    );
+  }
+
   Future<void> _proses() async {
+    setState(() => _touched.addAll(['nama', 'telepon', 'alamat', 'kota', 'kodePos']));
     if (!_formKey.currentState!.validate()) return;
     final user = context.read<AuthProvider>().user;
     if (user == null) return;
@@ -99,6 +150,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -130,38 +182,38 @@ class _CheckoutPageState extends State<CheckoutPage> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _nama,
-                decoration: const InputDecoration(
-                  labelText: 'Nama lengkap penerima',
-                  prefixIcon: Icon(Icons.person_outline),
+                onChanged: (_) => _sentuh('nama'),
+                decoration: _dekorasi(
+                  'Nama lengkap penerima',
+                  Icons.person_outline,
+                  petunjuk: 'Minimal 3 karakter',
                 ),
-                validator: (v) => validateRequired(v, 'Nama penerima'),
+                validator: validateNamaPenerima,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _telepon,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'No. HP / WhatsApp',
-                  prefixIcon: Icon(Icons.phone_outlined),
+                onChanged: (_) => _sentuh('telepon'),
+                decoration: _dekorasi(
+                  'No. HP / WhatsApp',
+                  Icons.phone_outlined,
+                  petunjuk: 'Minimal 9 angka • boleh diawali +62',
                 ),
-                validator: (v) {
-                  final pesan = validateRequired(v, 'No. HP');
-                  if (pesan != null) return pesan;
-                  final digits = v!.replaceAll(RegExp(r'[^0-9]'), '');
-                  if (digits.length < 9) return 'No. HP minimal 9 angka';
-                  return null;
-                },
+                validator: validateTelepon,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _alamat,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Alamat lengkap',
-                  prefixIcon: Icon(Icons.home_outlined),
-                  alignLabelWithHint: true,
+                onChanged: (_) => _sentuh('alamat'),
+                decoration: _dekorasi(
+                  'Alamat lengkap',
+                  Icons.home_outlined,
+                  petunjuk: 'Minimal 10 karakter, termasuk nomor rumah',
+                  alignHint: true,
                 ),
-                validator: (v) => validateRequired(v, 'Alamat'),
+                validator: validateAlamat,
               ),
               const SizedBox(height: 12),
               Row(
@@ -169,11 +221,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   Expanded(
                     child: TextFormField(
                       controller: _kota,
-                      decoration: const InputDecoration(
-                        labelText: 'Kota',
-                        prefixIcon: Icon(Icons.location_city_outlined),
+                      onChanged: (_) => _sentuh('kota'),
+                      decoration: _dekorasi(
+                        'Kota',
+                        Icons.location_city_outlined,
                       ),
-                      validator: (v) => validateRequired(v, 'Kota'),
+                      validator: validateKota,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -181,18 +234,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     child: TextFormField(
                       controller: _kodePos,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Kode pos',
-                        prefixIcon: Icon(Icons.markunread_mailbox_outlined),
+                      onChanged: (_) => _sentuh('kodePos'),
+                      decoration: _dekorasi(
+                        'Kode pos',
+                        Icons.markunread_mailbox_outlined,
+                        petunjuk: 'Harus 5 angka',
                       ),
-                      validator: (v) {
-                        final pesan = validateRequired(v, 'Kode pos');
-                        if (pesan != null) return pesan;
-                        if (!RegExp(r'^\d{5}$').hasMatch(v!.trim())) {
-                          return 'Kode pos harus 5 angka';
-                        }
-                        return null;
-                      },
+                      validator: validateKodePos,
                     ),
                   ),
                 ],
@@ -268,7 +316,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                 );
               }),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              _ringkasanValidasi(),
+              const SizedBox(height: 12),
               provider.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : ElevatedButton(
@@ -279,6 +329,51 @@ class _CheckoutPageState extends State<CheckoutPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Panel merah ringkas yang muncul saat pengguna mulai mengisi form dan
+  /// masih ada data yang belum memenuhi syarat.
+  Widget _ringkasanValidasi() {
+    if (_touched.isEmpty) return const SizedBox.shrink();
+    final masalah = _daftarMasalah;
+    if (masalah.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.errorBg,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: _warnaError.withOpacity(0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(Icons.error_outline, size: 16, color: _warnaError),
+              SizedBox(width: 8),
+              Text(
+                'Lengkapi data ini sebelum checkout',
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: _warnaError),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ...masalah.map(
+            (pesan) => Padding(
+              padding: const EdgeInsets.only(left: 24, bottom: 2),
+              child: Text(
+                '• $pesan',
+                style: const TextStyle(fontSize: 11, color: _warnaError),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

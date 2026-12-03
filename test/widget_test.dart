@@ -5,6 +5,7 @@ import 'package:tokobukunovel/app.dart';
 import 'package:tokobukunovel/models/book.dart';
 import 'package:tokobukunovel/models/transaction.dart';
 import 'package:tokobukunovel/models/transaction_item.dart';
+import 'package:tokobukunovel/pages/checkout_page.dart';
 import 'package:tokobukunovel/pages/login_page.dart';
 import 'package:tokobukunovel/providers/auth_provider.dart';
 import 'package:tokobukunovel/providers/book_provider.dart';
@@ -18,6 +19,7 @@ import 'package:tokobukunovel/utils/auth_errors.dart';
 import 'package:tokobukunovel/utils/metode_pembayaran.dart';
 import 'package:tokobukunovel/utils/ringkasan.dart';
 import 'package:tokobukunovel/utils/status_pesanan.dart';
+import 'package:tokobukunovel/utils/validators.dart';
 
 /// Minggu 9, hal. 23: test memakai `halamanAwal` supaya tidak membuka
 /// auth gate yang bergantung pada Firebase.initializeApp().
@@ -38,6 +40,18 @@ Widget _bangunAplikasi() {
       ChangeNotifierProvider(create: (_) => ReportProvider(txRepo)),
     ],
     child: const TokoBukuNovelApp(halamanAwal: LoginPage()),
+  );
+}
+
+Widget _bangunCheckout() {
+  final bookRepo = LocalBookRepository();
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => AuthProvider(LocalAuthRepository())),
+      ChangeNotifierProvider(
+          create: (_) => TransactionProvider(LocalTransactionRepository(), bookRepo)),
+    ],
+    child: const MaterialApp(home: CheckoutPage()),
   );
 }
 
@@ -313,5 +327,55 @@ void main() {
       expect(statusBerikutnya(statusDikirim), statusSelesai);
       expect(statusBerikutnya(statusSelesai), isNull);
     });
+  });
+
+  group('validasi identitas checkout', () {
+    test('nomor HP wajib minimal 9 angka', () {
+      expect(validateTelepon(''), 'No. HP / WhatsApp tidak boleh kosong');
+      expect(validateTelepon('12345'),
+          'No. HP minimal 9 angka (saat ini 5)');
+      expect(validateTelepon('0812345678'), isNull);
+      expect(validateTelepon('+62 812-3456-7890'), isNull);
+      expect(validateTelepon('08123abc45'),
+          'No. HP hanya boleh angka, +, spasi, dan tanda hubung');
+    });
+
+    test('kode pos harus tepat 5 angka', () {
+      expect(validateKodePos(''), 'Kode pos tidak boleh kosong');
+      expect(validateKodePos('123'), 'Kode pos harus 5 angka, contoh: 40132');
+      expect(validateKodePos('40132'), isNull);
+    });
+
+    test('nama, alamat, dan kota memiliki syarat minimal', () {
+      expect(validateNamaPenerima(''), 'Nama penerima tidak boleh kosong');
+      expect(validateNamaPenerima('An'), 'Nama penerima minimal 3 karakter');
+      expect(validateNamaPenerima('Annisa'), isNull);
+      expect(validateAlamat('Jl. A'),
+          'Alamat terlalu singkat (minimal 10 karakter)');
+      expect(validateAlamat('Jl. Mawar No. 12'), isNull);
+      expect(validateKota('B'), 'Nama kota minimal 2 karakter');
+      expect(validateKota('Bandung'), isNull);
+    });
+  });
+
+  testWidgets('Checkout menunjukkan tanda merah sebelum tombol ditekan',
+      (tester) async {
+    await tester.pumpWidget(_bangunCheckout());
+    await tester.pumpAndSettle();
+
+    final telepon = find.byType(TextFormField).at(1);
+    expect(telepon, findsOneWidget);
+
+    await tester.enterText(telepon, '12345');
+    await tester.pumpAndSettle();
+
+    expect(
+        find.text('No. HP minimal 9 angka (saat ini 5)'), findsOneWidget);
+    expect(find.textContaining('Lengkapi data ini sebelum checkout'),
+        findsOneWidget);
+
+    await tester.enterText(telepon, '0812345678');
+    await tester.pumpAndSettle();
+    expect(find.text('No. HP minimal 9 angka (saat ini 5)'), findsNothing);
   });
 }
