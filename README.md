@@ -157,7 +157,7 @@ Panduan langkah demi langkah, tabel uji 10 kasus, jawaban refleksi, **Bagian L.2
 | Pemetaan | Modul memakai contoh RoomBook → dipetakan ke ERD TokoBukuNovel; rincian ada di Lampiran A modul terisi |
 | Denormalisasi | `judul_buku` + `harga_saat_transaksi` disalin ke `items[]` (padanan `nama_ruang`), agar riwayat cukup 1× baca tanpa JOIN dan harga historis tetap benar |
 | Aturan bisnis | "Cegah bentrok jadwal" → **cegah stok tidak cukup** (`StokTidakCukupException` sebelum `.set()`) |
-| Security Rules | `allow read, write: if request.auth != null;` — berkas `firestore.rules` siap salin ke tab Rules |
+| Security Rules | `firestore.rules` RBAC sudah di-publish: peran dari `users/{uid}.peran`, anti-escalation, dan akses tanpa login ditolak (REST 14 Des → `403 PERMISSION_DENIED`) |
 | Real-time | `StreamBuilder` + `.snapshots()` di Beranda, Daftar Buku, Laporan; 3 keadaan (waiting / error / kosong) lewat `StreamDataView` |
 | Isolasi | Satu `.where('id_pengguna', isEqualTo: uid)` + sort/filter di Dart → **tanpa composite index** |
 | Pemisahan data | `lib/services/layanan_firestore.dart`: kontrak `LayananTokoBuku` + `LayananFirestore` + `LayananMemori` (widget test tanpa Firebase) |
@@ -168,11 +168,11 @@ Panduan langkah demi langkah, tabel uji 10 kasus, jawaban refleksi, **Bagian L.2
 
 | # | Kasus | Hasil nyata |
 |---|---|---|
-| 1 | Tambah transaksi valid | Kode siap; **LULUS** pada `LayananMemori` (dokumen + stream). Firestore live menunggu database aktif |
+| 1 | Tambah transaksi valid | **LULUS** — `LayananMemori` (dokumen + stream) dan dokumen `transactions` tampil di Console (Lampiran C modul) |
 | 2 | Cegah stok tidak cukup | **LULUS** — `B006` stok 0 & `B005` stok 3 diminta 5 ditolak, dokumen tidak bertambah |
-| 3 | Bertahan saat F5 | Menunggu database aktif. Pembanding Minggu 9 kasus 10: Rp 85.000 → Rp 0 setelah refresh |
+| 3 | Bertahan saat F5 | **LULUS** — sesi Firebase dan data Firestore tetap terbaca setelah refresh; pembanding Minggu 9 kasus 10 (data lokal dulu hilang) |
 | 4 | Isolasi antar akun | **LULUS** pada `LayananMemori` — uid-a/uid-b masing-masing 1 transaksi, uid-c kosong |
-| 5 | Security Rules | REST 16 Nov 2026 10:20 WIB → **HTTP 403 SERVICE_DISABLED** (API belum diaktifkan); uji `permission-denied` menyusul setelah Rules dipublikasikan |
+| 5 | Security Rules | REST 14 Des 2026 → **HTTP 403 PERMISSION_DENIED** untuk baca tanpa login; Rules RBAC sudah dipublikasikan |
 
 > **Status terkini (14 Desember 2026)**: tabel uji 5 kasus di atas adalah catatan awal 16 November. Cloud Firestore kini **aktif** di region `asia-southeast2`, ketiga collection terisi, dan `firestore.rules` RBAC sudah di-publish via Firebase CLI. Regresi terakhir: **53/53 test lulus**, `flutter analyze` bersih, build web sukses.
 
