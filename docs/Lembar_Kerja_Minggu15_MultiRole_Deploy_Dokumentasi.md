@@ -3,6 +3,8 @@
 **Nama**: Annisa Asti Indriyani · **NIM**: 2301550007 · **Kelas**: A1 & A2DLC
 **Project**: Toko Buku Novel · **Link publik**: https://toko-buku-novel.web.app
 
+> **Penyesuaian tampilan (14 Desember 2026)**: sesuai permintaan pemilik project, seluruh perubahan **tampilan** dari minggu ini dikembalikan ke versi sebelumnya (admin masuk Beranda, tanpa kartu KPI/dialog Tolak). Kode fitur, `firestore.rules`, test, dan dokumentasi tetap dipertahankan.
+
 ## 1. Pemetaan Materi RoomBook → Toko Buku Novel
 
 | Materi (RoomBook) | Implementasi project |
@@ -11,15 +13,15 @@
 | Admin | Admin toko (Panel Admin, Ubah status, Tolak pesanan) |
 | `reservations` | `transactions` |
 | `rooms` | `books` |
-| Setujui / Tolak | Ubah status / Tolak + alasan ≥5 karakter |
-| Utilisasi ruang | Penjualan per kategori + buku terlaris |
-| `GerbangPeran` | `lib/pages/gerbang_peran.dart` |
+| Setujui / Tolak | Ubah status / tolak + alasan ≥5 karakter di layer data & rules (UI dikembalikan) |
+| Utilisasi ruang | Penjualan per kategori + buku terlaris di `lib/utils/metrik_bisnis.dart` (kartu UI dikembalikan) |
+| `GerbangPeran` | `lib/pages/gerbang_peran.dart` (kode dipertahankan, tidak mengubah halaman awal) |
 
 ## 2. RBAC Tiga Lapis
 
 | Lapis | Bukti di kode |
 |---|---|
-| UI | `HomePage` memilih `AdminPage` untuk admin dan `ReportPage(untukPelanggan: true)` untuk pelanggan; `GerbangPeran` membuka tab Kelola lebih awal untuk admin |
+| UI | `HomePage` memilih `AdminPage` untuk admin dan `ReportPage(untukPelanggan: true)` untuk pelanggan; `GerbangPeran` tersedia di kode tetapi tidak membuka tab Kelola otomatis (sesuai permintaan tampilan) |
 | Servis | `LayananTokoBuku.penggunaAdalahAdmin(uid)` membaca `users/{uid}.peran` |
 | Firestore Rules | `adalahAdmin()` memakai `get(/databases/.../users/$(uid)).data.peran == 'admin'`, bukan email |
 
@@ -28,14 +30,14 @@ Anti-escalation: pengguna hanya boleh membuat profil dengan `peran in ['pegawai'
 ## 3. Alur End-to-End (dua peran)
 
 1. Pelanggan login → Beranda → pilih buku → checkout (validasi identitas merah) → status **Menunggu**.
-2. Admin login → Panel Admin → Pesanan Terbaru → **Ubah ke Diproses** atau **Tolak** (alasan min. 5 karakter).
-3. Pelanggan membuka **Pesanan Saya** → timeline berubah / alasan penolakan tampil.
+2. Admin login → Beranda → tab **Kelola** → Panel Admin → Pesanan Terbaru → **Ubah ke Diproses**. Penolakan + alasan tetap didukung di layer data/rules, tetapi tombolnya dikembalikan sesuai permintaan tampilan.
+3. Pelanggan membuka **Pesanan Saya** → timeline status berubah.
 
 ## 4. Dashboard Bisnis (data nyata Firestore)
 
 - Total pesanan, perlu keputusan (Menunggu), tingkat persetujuan, buku terjual.
 - Utilisasi: penjualan per kategori, 3 buku terlaris, buku tersedia, stok menipis.
-- Fungsi murni: `lib/utils/metrik_bisnis.dart` → `hitungMetrikBisnis()`.
+- Fungsi murni: `lib/utils/metrik_bisnis.dart` → `hitungMetrikBisnis()` — kode dan test dipertahankan; kartu KPI di Panel Admin dikembalikan sesuai permintaan tampilan.
 
 ## 5. Deploy Publik
 

@@ -26,7 +26,9 @@ Toko Buku Novel adalah aplikasi kasir dan katalog untuk toko buku. Pengguna dapa
 - Checkout dengan validasi identitas merah (telepon min. 9 angka, kode pos 5 angka, alamat min. 10 karakter) dan 4 metode pembayaran
 - Status pesanan: Menunggu → Diproses → Dikirim → Selesai, atau **Ditolak** dengan alasan ≥5 karakter
 - Dashboard bisnis: pendapatan, transaksi, buku terjual, utilisasi per kategori, buku terlaris
-- Error state dengan tombol **Coba Lagi** saat koneksi gagal
+- Error state ramah dengan pesan dan instruksi muat ulang saat koneksi gagal
+
+> **Catatan tampilan (14 Desember 2026)**: sesuai permintaan, seluruh perubahan **tampilan** dari pembaruan Minggu 14/15 sudah dikembalikan ke versi sebelumnya. Kode fitur (RBAC, alasan penolakan, metrik/KPI, simulasi offline), `firestore.rules`, test, dan dokumentasi tetap dipertahankan.
 
 **Akun login (Minggu 9 — Firebase Authentication):**
 Sejak Minggu 9, login memakai **Firebase Auth Email/Password**, bukan lagi akun demo lokal. Sebelum menjalankan aplikasi:
@@ -184,7 +186,7 @@ Screenshot `users`, `books`, dan `transactions` akan disimpan sebagai `docs/scre
 |---|---|
 | Test case | **8 kasus** mencakup input benar, input salah, data kosong, dan koneksi gagal |
 | Simulasi offline | `LayananMemori.gagalMuat` / `gagalTulis` + `aturSimulasiGagal()` |
-| Pemulihan | `StreamDataView` menampilkan pesan ramah dan tombol **Coba Lagi** dengan `ValueKey(_percobaan)` |
+| Pemulihan | `LayananMemori.aturSimulasiGagal()` + stream baru; `StreamDataView` memakai pesan ramah versi sebelumnya (tanpa tombol **Coba Lagi**) |
 | Bug Log | 4 temuan (BUG-01 … BUG-04) dengan prioritas P0/P1/P2, semuanya tertangani |
 | Verifikasi | `flutter analyze` 0 error/warning · **53/53 test lulus** |
 | Catatan | Bukti offline deterministik lewat `flutter test`, bukan screenshot DevTools Chrome manual |
@@ -193,11 +195,11 @@ Screenshot `users`, `books`, dan `transactions` akan disimpan sebagai `docs/scre
 
 | Butir | Keterangan |
 |---|---|
-| Peran | Pelanggan → Pesanan Saya; Admin → Panel Admin via `GerbangPeran` |
-| RBAC 3 lapis | UI (`GerbangPeran`, `HomePage`) · servis (`penggunaAdalahAdmin`) · `firestore.rules` (`users/{uid}.peran`) |
+| Peran | Pelanggan → Pesanan Saya; Admin → Panel Admin lewat tab **Kelola** (halaman awal tetap Beranda) |
+| RBAC 3 lapis | `GerbangPeran` & `HomePage` (kode dipertahankan) · servis (`penggunaAdalahAdmin`) · `firestore.rules` (`users/{uid}.peran`) |
 | Anti-escalation | Pendaftaran hanya `pegawai`/`pelanggan`; `peran` & `id_pengguna` tidak bisa diubah sendiri |
-| Alur admin | Ubah status **atau** Tolak dengan alasan minimal 5 karakter; alasan tampil ke pelanggan |
-| Dashboard | `lib/utils/metrik_bisnis.dart`: total pesanan, perlu keputusan, tingkat persetujuan, utilisasi kategori, buku terlaris |
+| Alur admin | Ubah status **atau** tolak dengan alasan minimal 5 karakter didukung di layer data & rules; tombol/alasan di UI dikembalikan sesuai permintaan tampilan |
+| Dashboard | `lib/utils/metrik_bisnis.dart`: total pesanan, perlu keputusan, tingkat persetujuan, utilisasi kategori, buku terlaris (kode & test dipertahankan, kartu UI dikembalikan) |
 | Deploy | `flutter build web --release` + `npx firebase-tools deploy --only hosting,firestore:rules` |
 | Link publik | **https://toko-buku-novel.web.app** (diuji dan bisa dibuka tanpa login) |
 | Aktivasi admin | Firebase Console → Firestore → `users/{uid}` → set `peran: "admin"` |
@@ -209,7 +211,7 @@ Detail lengkap ada di `docs/Lembar_Kerja_Minggu14_Pengujian_dan_Bug.md` dan `doc
 
 **Pelanggan**: masuk/daftar → pilih buku → tambah ke keranjang → **Lanjut Checkout** → isi identitas (syarat merah) → pilih metode pembayaran → **Buat Pesanan** → pantau status di tab **Pesanan**.
 
-**Admin**: masuk sebagai akun yang sudah diberi `peran: admin` → tab **Kelola** → Panel Admin menampilkan KPI → **Ubah ke …** atau **Tolak** pesanan → kelola katalog dan stok.
+**Admin**: masuk sebagai akun yang sudah diberi `peran: admin` → tab **Kelola** → Panel Admin → **Ubah ke …** → kelola katalog dan stok. Tombol **Tolak** dan kartu KPI sengaja tidak ditampilkan sesuai permintaan pengembalian tampilan; logikanya tetap ada di kode.
 
 ## Video Presentasi UTS
 

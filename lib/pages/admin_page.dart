@@ -9,7 +9,6 @@ import '../services/layanan_firestore.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
-import '../utils/metrik_bisnis.dart';
 import '../utils/ringkasan.dart';
 import '../utils/status_pesanan.dart';
 import '../widgets/stream_data_view.dart';
@@ -70,8 +69,6 @@ class AdminPage extends StatelessWidget {
             builder: (context, snap) {
               final transaksi = snap.data ?? const <Transaction>[];
               final ringkasan = hitungRingkasan(transaksi);
-              final metrik =
-                  hitungMetrikBisnis(transaksi: transaksi, buku: books);
               final menipis = books.where((b) => b.isLowStock).toList();
               final terbaru = List<Transaction>.from(transaksi)
                 ..sort((a, b) => b.tanggal.compareTo(a.tanggal));
@@ -143,75 +140,6 @@ class AdminPage extends StatelessWidget {
                                 ringkasan['totalPendapatan'] as int),
                             Icons.payments_outlined),
                       ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        _stat('Perlu Keputusan', '${metrik.perluKeputusan}',
-                            Icons.pending_actions_outlined),
-                        const SizedBox(width: 10),
-                        _stat(
-                            'Tingkat Terima',
-                            '${metrik.tingkatPersetujuan.round()}%',
-                            Icons.check_circle_outline),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    Text('Utilisasi Katalog', style: AppTextStyles.h2),
-                    const SizedBox(height: 8),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                                'Buku terjual: ${metrik.totalBukuTerjual} • Tersedia: ${metrik.bukuTersedia} • Menipis: ${metrik.bukuStokMenipis}',
-                                style: AppTextStyles.caption),
-                            const SizedBox(height: 8),
-                            if (metrik.penjualanPerKategori.isEmpty)
-                              Text('Belum ada penjualan yang masuk.',
-                                  style: AppTextStyles.bodySecondary)
-                            else
-                              ...metrik.penjualanPerKategori.take(4).map(
-                                    (e) => Padding(
-                                      padding: const EdgeInsets.only(bottom: 4),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Expanded(child: Text(e.key)),
-                                          Text('${e.value} buku',
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.w700)),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                            if (metrik.bukuTerlaris.isNotEmpty) ...[
-                              const SizedBox(height: 8),
-                              const Divider(height: 1),
-                              const SizedBox(height: 8),
-                              Text('Buku terlaris', style: AppTextStyles.h3),
-                              ...metrik.bukuTerlaris.map(
-                                (e) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 3),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(child: Text(e.key)),
-                                      Text('${e.value}x',
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w700)),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
                     ),
                     const SizedBox(height: 20),
                     Text('Akses Cepat', style: AppTextStyles.h2),

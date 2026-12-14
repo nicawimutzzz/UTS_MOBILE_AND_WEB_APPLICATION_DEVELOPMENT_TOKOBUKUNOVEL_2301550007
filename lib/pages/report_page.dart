@@ -409,22 +409,10 @@ class _ReportPageState extends State<ReportPage> {
               const SizedBox(height: 12),
               Text('Status Pesanan', style: AppTextStyles.h3),
               const SizedBox(height: 8),
-              StatusPesananTimeline(
-                status: txn.status,
-                alasanPenolakan: txn.alasanPenolakan,
-              ),
+              StatusPesananTimeline(status: txn.status),
               const SizedBox(height: 4),
               Text(deskripsiStatusPesanan(txn.status),
                   style: AppTextStyles.caption),
-              if (txn.alasanPenolakan != null &&
-                  txn.alasanPenolakan!.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text('Alasan admin: ${txn.alasanPenolakan}',
-                    style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFFC62828),
-                        fontWeight: FontWeight.w600)),
-              ],
               const SizedBox(height: 12),
               Text('Pembayaran: ${labelMetodePembayaran(txn.metodePembayaran)}',
                   style: const TextStyle(
@@ -456,18 +444,6 @@ class _ReportPageState extends State<ReportPage> {
               icon: const Icon(Icons.arrow_forward_rounded, size: 16),
               label: Text('Ubah ke ${labelStatusPesanan(berikutnya)}'),
               onPressed: () => _ubahStatus(ctx, txn, berikutnya),
-            ),
-          if (isAdmin &&
-              txn.status != statusDitolak &&
-              txn.status != statusSelesai)
-            OutlinedButton.icon(
-              icon: const Icon(Icons.cancel_outlined, size: 16),
-              label: const Text('Tolak'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFC62828),
-                side: const BorderSide(color: Color(0xFFC62828)),
-              ),
-              onPressed: () => _tampilkanDialogTolak(ctx, txn),
             ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -503,86 +479,6 @@ class _ReportPageState extends State<ReportPage> {
         ),
       );
     }
-  }
-
-  /// Minggu 15: admin wajib memberi alasan ≥5 karakter saat menolak.
-  void _tampilkanDialogTolak(BuildContext dialogContext, Transaction txn) {
-    final penguasaan = TextEditingController();
-    final kunci = GlobalKey<FormState>();
-
-    showDialog(
-      context: dialogContext,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Tolak pesanan'),
-        content: Form(
-          key: kunci,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Pesanan ${txn.id} akan ditolak.',
-                  style: AppTextStyles.caption),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: penguasaan,
-                maxLines: 3,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Alasan penolakan',
-                  hintText: 'Contoh: Stok habis, tidak bisa diproses',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (nilai) {
-                  final teks = nilai?.trim() ?? '';
-                  if (teks.isEmpty) return 'Alasan tidak boleh kosong';
-                  if (teks.length < 5) return 'Alasan minimal 5 karakter';
-                  return null;
-                },
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFC62828),
-                foregroundColor: Colors.white),
-            onPressed: () async {
-              if (!kunci.currentState!.validate()) return;
-              final alasan = penguasaan.text.trim();
-              final layanan = context.read<LayananTokoBuku>();
-              try {
-                await layanan.ubahStatusTransaksi(
-                  txn.id,
-                  statusDitolak,
-                  alasanPenolakan: alasan,
-                );
-                if (!mounted) return;
-                Navigator.pop(ctx);
-                if (dialogContext.mounted) Navigator.pop(dialogContext);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text('Pesanan ditolak dan alasan dikirim')),
-                );
-              } catch (e) {
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Gagal menolak: $e'),
-                    backgroundColor: AppColors.error,
-                  ),
-                );
-              }
-            },
-            child: const Text('Tolak pesanan'),
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _summaryCard(

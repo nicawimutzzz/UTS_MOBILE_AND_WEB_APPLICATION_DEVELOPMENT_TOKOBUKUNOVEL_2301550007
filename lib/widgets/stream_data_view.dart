@@ -3,31 +3,21 @@ import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import 'empty_state.dart';
 
-/// Minggu 10 + 14 — satu tempat untuk keadaan StreamBuilder:
+/// Minggu 10, Modul hal. 15 — satu tempat untuk TIGA keadaan StreamBuilder:
 ///   1. ConnectionState.waiting  -> indikator loading
-///   2. snapshot.hasError        -> pesan ramah + tombol Coba Lagi
-///   3. daftar kosong            -> KeadaanKosong + aksi Coba Lagi
+///   2. snapshot.hasError        -> pesan ramah (Firestore belum aktif / Rules)
+///   3. daftar kosong            -> KeadaanKosong
 ///   4. ada data                 -> [builder]
 ///
-/// `ValueKey(_percobaan)` memaksa StreamBuilder membuka langganan baru saat
-/// tombol Coba Lagi ditekan, sehingga koneksi yang pulih langsung terbaca.
-class StreamDataView<T> extends StatefulWidget {
+/// Dipakai bersama oleh Daftar Buku, Beranda, dan Laporan supaya perlakuan
+/// error konsisten dan tidak ada halaman yang "berputar terus".
+class StreamDataView<T> extends StatelessWidget {
   final Stream<T> stream;
   final bool Function(T data) isEmpty;
   final Widget Function(BuildContext context, T data) builder;
   final String judulKosong;
   final String subKosong;
   final IconData ikonKosong;
-
-  /// Opsi: memberi tahu lapisan data bahwa koneksi sudah pulih sebelum
-  /// langganan dibuka kembali. Widget test memakai ini untuk mematikan
-  /// simulasi offline.
-  final VoidCallback? onCobaLagi;
-
-  /// Pabrik stream opsional. Bila given, tombol Coba Lagi membuat langganan
-  /// benar-benar baru (dipakai oleh simulasi offline di flutter test).
-  final Stream<T> Function()? buatStream;
-  final String labelCobaLagi;
 
   const StreamDataView({
     super.key,
@@ -37,38 +27,12 @@ class StreamDataView<T> extends StatefulWidget {
     required this.judulKosong,
     required this.subKosong,
     this.ikonKosong = Icons.inbox_outlined,
-    this.onCobaLagi,
-    this.buatStream,
-    this.labelCobaLagi = 'Coba Lagi',
   });
-
-  @override
-  State<StreamDataView<T>> createState() => _StreamDataViewState<T>();
-}
-
-class _StreamDataViewState<T> extends State<StreamDataView<T>> {
-  int _percobaan = 0;
-  late Stream<T> _stream;
-
-  @override
-  void initState() {
-    super.initState();
-    _stream = widget.stream;
-  }
-
-  void _cobaLagi() {
-    widget.onCobaLagi?.call();
-    setState(() {
-      _stream = widget.buatStream?.call() ?? widget.stream;
-      _percobaan++;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<T>(
-      key: ValueKey(_percobaan),
-      stream: _stream,
+      stream: stream,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting &&
             !snapshot.hasData) {
@@ -84,16 +48,14 @@ class _StreamDataViewState<T> extends State<StreamDataView<T>> {
         }
 
         final data = snapshot.data as T;
-        if (widget.isEmpty(data)) {
+        if (isEmpty(data)) {
           return EmptyState(
-            title: widget.judulKosong,
-            subtitle: widget.subKosong,
-            icon: widget.ikonKosong,
-            actionLabel: widget.labelCobaLagi,
-            onAction: _cobaLagi,
+            title: judulKosong,
+            subtitle: subKosong,
+            icon: ikonKosong,
           );
         }
-        return widget.builder(context, data);
+        return builder(context, data);
       },
     );
   }
@@ -104,8 +66,7 @@ class _StreamDataViewState<T> extends State<StreamDataView<T>> {
         pesan.contains('PERMISSION_DENIED') ||
         pesan.contains('SERVICE_DISABLED') ||
         pesan.contains('unavailable') ||
-        pesan.contains('NOT_FOUND') ||
-        pesan.contains('simulasi offline');
+        pesan.contains('NOT_FOUND');
 
     return Center(
       child: SingleChildScrollView(
@@ -126,16 +87,12 @@ class _StreamDataViewState<T> extends State<StreamDataView<T>> {
             const SizedBox(height: 8),
             Text(
               belumAktif
-                  ? 'Pastikan koneksi internet dan Firestore aktif, lalu tekan Coba Lagi.'
-                  : 'Periksa koneksi internet lalu tekan Coba Lagi.',
+                  ? 'Pastikan Cloud Firestore sudah dibuat di Firebase Console '
+                      '(Build > Firestore Database) dan Security Rules '
+                      'request.auth != null sudah dipublikasikan, lalu muat ulang halaman.'
+                  : 'Periksa koneksi internet lalu muat ulang halaman.',
               style: AppTextStyles.bodySecondary,
               textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _cobaLagi,
-              icon: const Icon(Icons.refresh, size: 16),
-              label: Text(widget.labelCobaLagi),
             ),
             const SizedBox(height: 12),
             Text(

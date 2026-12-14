@@ -46,7 +46,7 @@ class AuthProvider extends ChangeNotifier {
     _langgananProfil = null;
     if (user == null || _layanan == null) return;
     final uid = user.id;
-    _langgananProfil = _layanan!.streamProfil(uid).listen((profil) {
+    _langgananProfil = _layanan.streamProfil(uid).listen((profil) {
       if (_ditutup || _user == null || _user!.id != uid || profil == null) {
         return;
       }

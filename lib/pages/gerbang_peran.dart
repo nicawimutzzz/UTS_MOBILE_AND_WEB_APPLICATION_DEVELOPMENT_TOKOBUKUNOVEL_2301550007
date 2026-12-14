@@ -8,9 +8,10 @@ import 'login_page.dart';
 
 /// Minggu 15 — GerbangPeran (RBAC lapis 1/2).
 ///
-/// Peran tidak hanya disembunyikan di UI: sebelum masuk, widget ini meminta
-/// konfirmasi peran ke lapisan servis (`users/{uid}.peran`). Rules Firestore
-/// adalah lapis ketiga yang memblokir akses langsung.
+/// Peran tetap dikonfirmasi ke lapisan servis (`users/{uid}.peran`) dan Rules
+/// Firestore menjadi lapis ketiga. Sesuai permintaan, widget ini TIDAK lagi
+/// mengubah halaman awal: admin dan pelanggan sama-sama masuk ke Beranda
+/// seperti tampilan sebelumnya.
 class GerbangPeran extends StatelessWidget {
   const GerbangPeran({super.key});
 
@@ -27,10 +28,9 @@ class GerbangPeran extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        // Fallback ke peran dari AuthProvider bila servis belum sempat
-        // memuat dokumen (misalnya saat widget test memakai data lokal).
-        final admin = snapshot.data ?? pengguna.isAdmin;
-        return HomePage(bukaPanelAdmin: admin);
+        // Peran tetap dibaca untuk keperluan audit/RBAC, tetapi tidak
+        // memindahkan tab awal—tampilan dikembalikan seperti sebelum M14/M15.
+        return const HomePage();
       },
     );
   }

@@ -4,6 +4,8 @@
 **Project**: Toko Buku Novel (Flutter Web + Firebase)
 **Tanggal**: 14 Desember 2026
 
+> **Penyesuaian tampilan (14 Desember 2026)**: sesuai permintaan pemilik project, seluruh perubahan **tampilan** dari pembaruan Minggu 14/15 dikembalikan ke versi sebelumnya. Kode fitur, `firestore.rules`, seluruh test, dan dokumentasi ini tetap dipertahankan.
+
 ## 1. Tabel Test Case (8 kasus — empat kondisi uji)
 
 | ID | Kondisi | Skenario uji | Ekspektasi terukur | Hasil nyata |
@@ -14,18 +16,18 @@
 | TC-04 | Input benar | Tambah → ubah stok → hapus buku di `LayananMemori` | Stok berubah jadi 2, lalu buku hilang dari katalog | LULUS |
 | TC-05 | Input salah | Checkout qty melebihi stok | `StokTidakCukupException`, dokumen tidak dibuat | LULUS |
 | TC-06 | Data kosong | Cari judul yang tidak cocok | Daftar hasil kosong, bukan error | LULUS |
-| TC-07 | Koneksi gagal | `gagalMuat: true`, stream daftar buku | Stream memancarkan error, UI menampilkan pesan + **Coba Lagi** | LULUS |
+| TC-07 | Koneksi gagal | `gagalMuat: true`, stream daftar buku | Stream memancarkan error, UI menampilkan pesan ramah versi sebelumnya | LULUS |
 | TC-08 | Koneksi gagal | `gagalTulis: true`, tambah/checkout | Tulis ditolak; data tidak berubah | LULUS |
 
-Catatan kejujuran: TC-07/08 diuji secara deterministik lewat `LayananMemori.gagalMuat/gagalTulis` di `flutter test`, bukan rekaman manual Chrome DevTools. Tombol **Coba Lagi** diverifikasi dengan widget test: setelah simulasi dimatikan, menekan tombol memunculkan daftar lagi.
+Catatan kejujuran: TC-07/08 diuji secara deterministik lewat `LayananMemori.gagalMuat/gagalTulis` di `flutter test`, bukan rekaman manual Chrome DevTools. Setelah tampilan dikembalikan, widget test memverifikasi pesan error versi lama dan pemulihan lewat stream baru saat simulasi dimatikan.
 
 ## 2. Bug Log (prioritas P0/P1/P2)
 
 | ID | Prioritas | Berkas | Masalah | Perbaikan | Status |
 |---|---|---|---|---|---|
-| BUG-01 | P0 · Kritis | `lib/widgets/stream_data_view.dart` | `snapshot.hasError` hanya menampilkan teks; pengguna tidak punya jalan pemulihan saat koneksi gagal | Tambah tombol **Coba Lagi** + `ValueKey(_percobaan)` agar langganan StreamBuilder dibuka ulang | TERATASI |
+| BUG-01 | P0 · Kritis | `lib/widgets/stream_data_view.dart` | `snapshot.hasError` hanya menampilkan teks; pengguna tidak punya jalan pemulihan saat koneksi gagal | Perbaikan awal: tombol **Coba Lagi** + `ValueKey`. Sesuai permintaan, tombolnya dikembalikan; pemulihan tetap tersedia lewat stream baru di layer data | DITAMPILAN DIKEMBALIKAN |
 | BUG-02 | P1 · Tinggi | `lib/services/layanan_firestore.dart` | `LayananMemori` tidak bisa menyimulasikan kegagalan jaringan, sehingga kondisi offline tidak bisa diuji otomatis | Tambah `gagalMuat`, `gagalTulis`, dan `aturSimulasiGagal()` | TERATASI |
-| BUG-03 | P1 · Tinggi | `lib/pages/report_page.dart` | Admin bisa mengubah status tetapi tidak punya cara menolak pesanan beserta alasan | Dialog **Tolak** dengan validasi alasan minimal 5 karakter; alasan tampil di Pesanan Saya | TERATASI |
+| BUG-03 | P1 · Tinggi | `lib/pages/report_page.dart` | Admin bisa mengubah status tetapi tidak punya cara menolak pesanan beserta alasan | Layer data & rules menyimpan penolakan + alasan minimal 5 karakter; dialog UI dikembalikan sesuai permintaan tampilan | DITAMPILAN DIKEMBALIKAN |
 | BUG-04 | P2 · Sedang | `lib/pages/checkout_page.dart` | Error validasi baru muncul setelah tombol ditekan | `AutovalidateMode.always`, bintang `*` merah, helper merah, panel error langsung terlihat | TERATASI |
 
 ## 3. Bukti Ketahanan
@@ -33,7 +35,7 @@ Catatan kejujuran: TC-07/08 diuji secara deterministik lewat `LayananMemori.gaga
 - `flutter analyze`: 0 error, 0 warning.
 - `flutter test`: **53/53 test lulus** (8 test case M14 + regresi sebelumnya).
 - Simulasi offline: `LayananMemori.aturSimulasiGagal(muat: true/false, tulis: true/false)`.
-- Pemulihan: tombol **Coba Lagi** pada error state dan empty state `StreamDataView`.
+- Pemulihan: stream baru setelah `aturSimulasiGagal(muat: false)` (diverifikasi widget test); tampilan error dikembalikan seperti versi sebelum M14/M15.
 
 ## 4. Daftar Periksa Minggu 14
 
