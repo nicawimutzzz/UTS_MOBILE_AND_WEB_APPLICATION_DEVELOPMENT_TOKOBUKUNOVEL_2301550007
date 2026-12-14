@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'models/user.dart';
-import 'pages/home_page.dart';
+import 'pages/gerbang_peran.dart';
 import 'pages/login_page.dart';
 import 'providers/auth_provider.dart';
 import 'theme/app_theme.dart';
@@ -41,7 +41,7 @@ class _AuthGate extends StatelessWidget {
           );
         }
         if (snapshot.hasData && snapshot.data != null) {
-          return const HomePage();
+          return const GerbangPeran();
         }
         return const LoginPage();
       },

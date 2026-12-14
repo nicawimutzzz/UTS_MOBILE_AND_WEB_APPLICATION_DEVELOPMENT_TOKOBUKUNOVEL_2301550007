@@ -92,10 +92,14 @@ abstract class LayananTokoBuku {
     required String uid,
     required String email,
     String? namaLengkap,
+    String peran = 'pegawai',
   });
 
   /// Sapaan nama di Beranda dibaca real-time dari `users/{uid}`.
   Stream<ProfilPengguna?> streamProfil(String uid);
+
+  /// Lapisan servis ikut memeriksa peran (RBAC lapis 2), bukan hanya UI.
+  Future<bool> penggunaAdalahAdmin(String uid);
 
   /// Auto-seed master buku sekali saja jika collection `books` masih kosong.
   Future<void> isiBukuAwalJikaKosong();
@@ -127,8 +131,13 @@ abstract class LayananTokoBuku {
   /// Hak akses admin: semua transaksi lintas akun (dipakai tab Laporan).
   Stream<List<Transaction>> streamSemuaTransaksi();
 
-  /// Admin mengubah status pesanan: menunggu → diproses → dikirim → selesai.
-  Future<void> ubahStatusTransaksi(String id, String status);
+  /// Admin mengubah status pesanan: menunggu → diproses → dikirim → selesai,
+  /// atau menolak dengan alasan minimal 5 karakter.
+  Future<void> ubahStatusTransaksi(
+    String id,
+    String status, {
+    String? alasanPenolakan,
+  });
 }
 
 // ============================================================================
@@ -145,6 +154,7 @@ class LayananFirestore implements LayananTokoBuku {
     required String uid,
     required String email,
     String? namaLengkap,
+    String peran = 'pegawai',
   }) async {
     final docRef = _db.collection(koleksiUsers).doc(uid);
     final snap = await docRef.get();
@@ -153,12 +163,14 @@ class LayananFirestore implements LayananTokoBuku {
       final namaBersih = (namaLengkap ?? '').trim().isNotEmpty
           ? namaLengkap!.trim()
           : (email.contains('@') ? email.split('@').first : 'Pengguna');
+      final profil = ProfilPengguna(
+        idPengguna: uid,
+        namaLengkap: namaBersih,
+        email: email,
+      );
       await docRef.set({
-        ...ProfilPengguna(
-          idPengguna: uid,
-          namaLengkap: namaBersih,
-          email: email,
-        ).toMap(),
+        ...profil.toMap(),
+        'peran': peran,
         'dibuat_pada': FieldValue.serverTimestamp(),
       });
       return;
@@ -183,6 +195,13 @@ class LayananFirestore implements LayananTokoBuku {
               ? ProfilPengguna.fromMap(snap.data()!, snap.id)
               : null,
         );
+  }
+
+  @override
+  Future<bool> penggunaAdalahAdmin(String uid) async {
+    if (uid.isEmpty) return false;
+    final snap = await _db.collection(koleksiUsers).doc(uid).get();
+    return (snap.data()?['peran'] as String?) == 'admin';
   }
 
   @override
@@ -305,11 +324,19 @@ class LayananFirestore implements LayananTokoBuku {
       .map(_transaksiDariQuery);
 
   @override
-  Future<void> ubahStatusTransaksi(String id, String status) async {
-    await _db.collection(koleksiTransactions).doc(id).update({
+  Future<void> ubahStatusTransaksi(
+    String id,
+    String status, {
+    String? alasanPenolakan,
+  }) async {
+    final pembaruan = <String, dynamic>{
       'status': status,
       'diubah_pada': FieldValue.serverTimestamp(),
-    });
+    };
+    if (alasanPenolakan != null && alasanPenolakan.trim().isNotEmpty) {
+      pembaruan['alasan_penolakan'] = alasanPenolakan.trim();
+    }
+    await _db.collection(koleksiTransactions).doc(id).update(pembaruan);
   }
 
   // --- Helper: konversi + urutkan di sisi Dart (bukan orderBy Firestore) ---
@@ -351,6 +378,22 @@ class LayananMemori implements LayananTokoBuku {
 
   int _counter = 0;
 
+  /// Simulasi koneksi gagal untuk pengujian deterministik di flutter test
+  /// (Minggu 14). Tidak dipakai aplikasi produksi.
+  bool gagalMuat = false;
+  bool gagalTulis = false;
+
+  void aturSimulasiGagal({bool? muat, bool? tulis}) {
+    if (muat != null) gagalMuat = muat;
+    if (tulis != null) gagalTulis = tulis;
+  }
+
+  void _cekGagal({bool tulis = false}) {
+    if (tulis ? gagalTulis : gagalMuat) {
+      throw Exception('Gagal memuat data (simulasi offline)');
+    }
+  }
+
   // --- Mode Lokal: mengganti isi memori dengan data yang tersimpan di browser.
   // Tidak mengubah perilaku widget test yang memakai LayananMemori polos.
   void gantiDaftarBuku(List<Book> daftar) {
@@ -375,6 +418,7 @@ class LayananMemori implements LayananTokoBuku {
     required String uid,
     required String email,
     String? namaLengkap,
+    String peran = 'pegawai',
   }) async {
     _profil.putIfAbsent(
       uid,
@@ -384,11 +428,16 @@ class LayananMemori implements LayananTokoBuku {
             ? namaLengkap!.trim()
             : 'Pengguna Simulasi',
         email: email,
+        peran: peran,
         dibuatPada: DateTime.now(),
       ),
     );
     _profilStream.add(_profil[uid]);
   }
+
+  @override
+  Future<bool> penggunaAdalahAdmin(String uid) async =>
+      _profil[uid]?.peran == 'admin';
 
   @override
   Stream<ProfilPengguna?> streamProfil(String uid) async* {
@@ -403,25 +452,33 @@ class LayananMemori implements LayananTokoBuku {
 
   @override
   Stream<List<Book>> streamDaftarBuku() async* {
+    _cekGagal();
     yield List<Book>.from(_buku);
     yield* _bukuStream.stream;
   }
 
   @override
-  Future<List<Book>> ambilDaftarBuku() async => List<Book>.from(_buku);
+  Future<List<Book>> ambilDaftarBuku() async {
+    _cekGagal();
+    return List<Book>.from(_buku);
+  }
 
   @override
-  Future<Book?> ambilBuku(String id) async =>
-      _buku.where((b) => b.id == id).firstOrNull;
+  Future<Book?> ambilBuku(String id) async {
+    _cekGagal();
+    return _buku.where((b) => b.id == id).firstOrNull;
+  }
 
   @override
   Future<void> tambahBuku(Book book) async {
+    _cekGagal(tulis: true);
     _buku.add(book);
     _bukuStream.add(List<Book>.from(_buku));
   }
 
   @override
   Future<void> ubahBuku(Book book) async {
+    _cekGagal(tulis: true);
     final idx = _buku.indexWhere((b) => b.id == book.id);
     if (idx >= 0) _buku[idx] = book;
     _bukuStream.add(List<Book>.from(_buku));
@@ -429,12 +486,14 @@ class LayananMemori implements LayananTokoBuku {
 
   @override
   Future<void> hapusBuku(String id) async {
+    _cekGagal(tulis: true);
     _buku.removeWhere((b) => b.id == id);
     _bukuStream.add(List<Book>.from(_buku));
   }
 
   @override
   Future<void> kurangiStok(String bookId, int qty) async {
+    _cekGagal(tulis: true);
     final idx = _buku.indexWhere((b) => b.id == bookId);
     if (idx >= 0) {
       _buku[idx] = _buku[idx].copyWith(stok: _buku[idx].stok - qty);
@@ -444,6 +503,7 @@ class LayananMemori implements LayananTokoBuku {
 
   @override
   Future<String> tambahTransaksi(Transaction txn) async {
+    _cekGagal(tulis: true);
     for (final item in txn.items) {
       final buku = await ambilBuku(item.bookId);
       if (buku == null) {
@@ -473,6 +533,7 @@ class LayananMemori implements LayananTokoBuku {
 
   @override
   Stream<List<Transaction>> streamTransaksiSaya(String uid) async* {
+    _cekGagal();
     yield _transaksi.where((t) => t.userId == uid).toList();
     yield* _transaksiStream.stream.map(
       (semua) => semua.where((t) => t.userId == uid).toList(),
@@ -480,20 +541,33 @@ class LayananMemori implements LayananTokoBuku {
   }
 
   @override
-  Future<List<Transaction>> ambilTransaksiSaya(String uid) async =>
-      _transaksi.where((t) => t.userId == uid).toList();
+  Future<List<Transaction>> ambilTransaksiSaya(String uid) async {
+    _cekGagal();
+    return _transaksi.where((t) => t.userId == uid).toList();
+  }
 
   @override
   Stream<List<Transaction>> streamSemuaTransaksi() async* {
+    _cekGagal();
     yield List<Transaction>.from(_transaksi);
     yield* _transaksiStream.stream;
   }
 
   @override
-  Future<void> ubahStatusTransaksi(String id, String status) async {
+  Future<void> ubahStatusTransaksi(
+    String id,
+    String status, {
+    String? alasanPenolakan,
+  }) async {
+    _cekGagal(tulis: true);
     final indeks = _transaksi.indexWhere((t) => t.id == id);
     if (indeks < 0) return;
-    _transaksi[indeks] = _transaksi[indeks].copyWith(status: status);
+    _transaksi[indeks] = _transaksi[indeks].copyWith(
+      status: status,
+      alasanPenolakan: alasanPenolakan?.trim().isNotEmpty == true
+          ? alasanPenolakan!.trim()
+          : null,
+    );
     _transaksiStream.add(List<Transaction>.from(_transaksi));
   }
 

@@ -1,13 +1,15 @@
 rules_version = '2';
 
 // TokoBukuNovel — Annisa Asti Indriyani (2301550007)
-// Hak akses berbasis peran:
-//   • Admin (admin@toko.com)  : kelola seluruh katalog, lihat semua transaksi.
-//   • Pelanggan (akun lain)   : lihat katalog, buat transaksi milik sendiri,
-//                               hanya boleh mengurangi stok saat checkout.
+// RBAC 3 lapis (Minggu 15):
+//   1. UI: Panel Admin / Pesanan Saya dipilih dari peran pengguna.
+//   2. Servis: LayananTokoBuku.penggunaAdalahAdmin(uid) membaca users/{uid}.
+//   3. Rules: peran dibaca dari dokumen users/{uid}, BUKAN dari email yang
+//      bisa diubah pengguna (anti privilege escalation).
 //
-// Cara pakai: Firebase Console → Build → Firestore Database → tab Rules
-// → salin seluruh isi file ini → klik Publish.
+// Admin ditetapkan sadar lewat Firebase Console:
+//   Firestore Database → users → dokumen uid → field peran = "admin".
+// Pengguna biasa TIDAK boleh membuat/update dokumen dengan peran admin.
 service cloud.firestore {
   match /databases/{database}/documents {
     function sudahLogin() {
@@ -15,8 +17,16 @@ service cloud.firestore {
     }
 
     function adalahAdmin() {
-      return sudahLogin() &&
-             request.auth.token.email == 'admin@toko.com';
+      return sudahLogin()
+             && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+             && get(/databases/$(database)/documents/users/$(request.auth.uid))
+                    .data.peran == 'admin';
+    }
+
+    function peranTidakBerubah() {
+      return request.resource.data.diff(resource.data)
+                 .affectedKeys().hasAny(['peran', 'id_pengguna']) == false
+             || request.resource.data.peran == resource.data.peran;
     }
 
     // Checkout hanya mengubah stok dan status, bukan harga/judul.
@@ -28,7 +38,15 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if sudahLogin() && (request.auth.uid == uid || adalahAdmin());
-      allow create, update: if sudahLogin() && request.auth.uid == uid;
+      // Pendaftaran otomatis HARUS sebagai pelanggan/pegawai.
+      allow create: if sudahLogin()
+                       && request.auth.uid == uid
+                       && request.resource.data.id_pengguna == uid
+                       && request.resource.data.peran in ['pegawai', 'pelanggan'];
+      // Anti-escalation: peran dan id_pengguna tidak boleh diubah sendiri.
+      allow update: if sudahLogin()
+                       && request.auth.uid == uid
+                       && peranTidakBerubah();
       allow delete: if false;
     }
 
@@ -45,11 +63,14 @@ service cloud.firestore {
                       adalahAdmin());
       allow create: if sudahLogin() &&
                        request.resource.data.id_pengguna == request.auth.uid;
-      // Admin boleh memajukan status: menunggu → diproses → dikirim → selesai.
+      // Admin memajukan status ATAU menolak dengan alasan minimal 5 karakter.
       allow update: if adalahAdmin() &&
                        request.resource.data.diff(resource.data)
                            .affectedKeys()
-                           .hasOnly(['status', 'diubah_pada']);
+                           .hasOnly(['status', 'diubah_pada', 'alasan_penolakan'])
+                       && (request.resource.data.status != 'ditolak' ||
+                           ('alasan_penolakan' in request.resource.data &&
+                            request.resource.data.alasan_penolakan.size() >= 5));
       allow delete: if false;
     }
   }

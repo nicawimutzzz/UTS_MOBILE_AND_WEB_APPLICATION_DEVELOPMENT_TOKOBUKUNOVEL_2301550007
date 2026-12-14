@@ -1,0 +1,65 @@
+# Lembar Kerja Minggu 15 — Multi-Role, Dashboard Bisnis, Deploy & Dokumentasi
+
+**Nama**: Annisa Asti Indriyani · **NIM**: 2301550007 · **Kelas**: A1 & A2DLC
+**Project**: Toko Buku Novel · **Link publik**: https://toko-buku-novel.web.app
+
+## 1. Pemetaan Materi RoomBook → Toko Buku Novel
+
+| Materi (RoomBook) | Implementasi project |
+|---|---|
+| Pemohon | Pelanggan (checkout & Pesanan Saya) |
+| Admin | Admin toko (Panel Admin, Ubah status, Tolak pesanan) |
+| `reservations` | `transactions` |
+| `rooms` | `books` |
+| Setujui / Tolak | Ubah status / Tolak + alasan ≥5 karakter |
+| Utilisasi ruang | Penjualan per kategori + buku terlaris |
+| `GerbangPeran` | `lib/pages/gerbang_peran.dart` |
+
+## 2. RBAC Tiga Lapis
+
+| Lapis | Bukti di kode |
+|---|---|
+| UI | `HomePage` memilih `AdminPage` untuk admin dan `ReportPage(untukPelanggan: true)` untuk pelanggan; `GerbangPeran` membuka tab Kelola lebih awal untuk admin |
+| Servis | `LayananTokoBuku.penggunaAdalahAdmin(uid)` membaca `users/{uid}.peran` |
+| Firestore Rules | `adalahAdmin()` memakai `get(/databases/.../users/$(uid)).data.peran == 'admin'`, bukan email |
+
+Anti-escalation: pengguna hanya boleh membuat profil dengan `peran in ['pegawai','pelanggan']` dan tidak boleh mengubah `peran`/`id_pengguna` sendiri. Admin ditetapkan sadar lewat Firebase Console → Firestore → `users/{uid}` → `peran: "admin"`.
+
+## 3. Alur End-to-End (dua peran)
+
+1. Pelanggan login → Beranda → pilih buku → checkout (validasi identitas merah) → status **Menunggu**.
+2. Admin login → Panel Admin → Pesanan Terbaru → **Ubah ke Diproses** atau **Tolak** (alasan min. 5 karakter).
+3. Pelanggan membuka **Pesanan Saya** → timeline berubah / alasan penolakan tampil.
+
+## 4. Dashboard Bisnis (data nyata Firestore)
+
+- Total pesanan, perlu keputusan (Menunggu), tingkat persetujuan, buku terjual.
+- Utilisasi: penjualan per kategori, 3 buku terlaris, buku tersedia, stok menipis.
+- Fungsi murni: `lib/utils/metrik_bisnis.dart` → `hitungMetrikBisnis()`.
+
+## 5. Deploy Publik
+
+```bash
+cd /d D:\dev\tokobukunovel
+flutter analyze
+flutter test
+flutter build web --release
+npx firebase-tools deploy --only hosting,firestore:rules --project toko-buku-novel
+```
+
+Hasil: **https://toko-buku-novel.web.app** (juga `https://toko-buku-novel.firebaseapp.com`). `firebase.json` memuat `rewrites` SPA dan header `no-cache` agar pembaruan langsung tampil.
+
+## 6. Daftar Periksa Minggu 15
+
+- [x] Sisa bug prioritas Minggu 14 tertangani (BUG-01–BUG-04)
+- [x] Multi-Role Pemohon/Pelanggan & Admin + alur persetujuan/penolakan
+- [x] Dashboard KPI & utilisasi dari data nyata
+- [x] `firestore.rules` RBAC sudah di-publish via Firebase CLI
+- [x] Tautan Firebase Hosting aktif dan bisa dibuka publik
+- [x] README & panduan penggunaan diperbarui
+- [x] `flutter test`: **53/53 lulus** (target materi 51)
+- [x] Minimal 2 commit ter-push
+
+## 7. Catatan Kejujuran
+
+Jumlah test project adalah 53, bukan persis 51 seperti contoh RoomBook; seluruh test ditulis untuk fitur Toko Buku Novel dan mencakup delapan kasus minggu 14. Bukti offline memakai simulasi deterministik di `flutter test`, bukan screenshot DevTools Chrome manual.

@@ -77,6 +77,7 @@ Future<void> main() async {
         uid: pengguna.uid,
         email: pengguna.email ?? '',
         namaLengkap: pengguna.displayName,
+        peran: emailAdalahAdmin(pengguna.email ?? '') ? 'admin' : 'pegawai',
       );
       // Hanya admin (atau mode lokal) yang boleh mengisi katalog. Pelanggan
       // cukup membaca koleksi `books`; aturan Firestore juga membatasi tulis.
@@ -114,7 +115,7 @@ Future<void> main() async {
         // Kontrak layanan data — widget test menggantinya dengan LayananMemori.
         Provider<LayananTokoBuku>.value(value: layanan),
         ChangeNotifierProvider(
-          create: (_) => AuthProvider(authRepository),
+          create: (_) => AuthProvider(authRepository, layanan: layanan),
         ),
         ChangeNotifierProvider(
           create: (_) => BookProvider(bookRepository),

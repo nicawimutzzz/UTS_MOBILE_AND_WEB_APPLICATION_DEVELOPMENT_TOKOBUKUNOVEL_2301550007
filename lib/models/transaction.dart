@@ -17,6 +17,9 @@ class Transaction {
   /// Data pemesan dari halaman Checkout. Null untuk transaksi lama/contoh.
   final CheckoutInfo? pemesanan;
 
+  /// Alasan admin menolak pesanan (minimal 5 karakter).
+  final String? alasanPenolakan;
+
   const Transaction({
     required this.id,
     required this.items,
@@ -26,11 +29,13 @@ class Transaction {
     required this.userId,
     this.metodePembayaran = bayarTransfer,
     this.pemesanan,
+    this.alasanPenolakan,
   });
 
   Transaction copyWith({
     String? status,
     String? metodePembayaran,
+    String? alasanPenolakan,
   }) {
     return Transaction(
       id: id,
@@ -41,6 +46,7 @@ class Transaction {
       userId: userId,
       metodePembayaran: metodePembayaran ?? this.metodePembayaran,
       pemesanan: pemesanan,
+      alasanPenolakan: alasanPenolakan ?? this.alasanPenolakan,
     );
   }
 
@@ -60,6 +66,7 @@ class Transaction {
           ? null
           : CheckoutInfo.fromJson(
               Map<String, dynamic>.from(json['pemesanan'] as Map)),
+      alasanPenolakan: json['alasanPenolakan'] as String?,
     );
   }
 
@@ -72,22 +79,29 @@ class Transaction {
         'userId': userId,
         'metodePembayaran': metodePembayaran,
         'pemesanan': pemesanan?.toJson(),
+        'alasanPenolakan': alasanPenolakan,
       };
 
   // --- Minggu 10: dokumen collection `transactions` (auto-ID) ---
   // `tanggal` disimpan sebagai String ISO 8601 agar mudah diurutkan di sisi
   // Dart tanpa composite index (lihat Modul Minggu 10, hal. 14–15).
   // `dibuat_pada` (serverTimestamp) ditambahkan oleh layanan Firestore.
-  Map<String, dynamic> toMap() => {
-        'id_transaksi': id,
-        'id_pengguna': userId,
-        'items': items.map((e) => e.toMap()).toList(),
-        'total': total,
-        'tanggal': tanggal.toIso8601String(),
-        'status': status,
-        'metode_pembayaran': metodePembayaran,
-        'penerima': pemesanan?.toMap(),
-      };
+  Map<String, dynamic> toMap() {
+    final peta = <String, dynamic>{
+      'id_transaksi': id,
+      'id_pengguna': userId,
+      'items': items.map((e) => e.toMap()).toList(),
+      'total': total,
+      'tanggal': tanggal.toIso8601String(),
+      'status': status,
+      'metode_pembayaran': metodePembayaran,
+      'penerima': pemesanan?.toMap(),
+    };
+    if (alasanPenolakan != null) {
+      peta['alasan_penolakan'] = alasanPenolakan;
+    }
+    return peta;
+  }
 
   factory Transaction.fromMap(Map<String, dynamic> map, String docId) {
     final items = (map['items'] as List<dynamic>? ?? [])
@@ -105,6 +119,7 @@ class Transaction {
       pemesanan: penerima == null
           ? null
           : CheckoutInfo.fromMap(Map<String, dynamic>.from(penerima as Map)),
+      alasanPenolakan: map['alasan_penolakan'] as String?,
     );
   }
 

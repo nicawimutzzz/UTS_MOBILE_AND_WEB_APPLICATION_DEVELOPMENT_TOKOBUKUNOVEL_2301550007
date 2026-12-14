@@ -8,6 +8,10 @@ const String statusDiproses = 'diproses';
 const String statusDikirim = 'dikirim';
 const String statusSelesai = 'selesai';
 
+/// Status alternatif ketika admin menolak pesanan. Tidak termasuk
+/// `daftarStatusPesanan` karena alurnya bukan tahap kelanjutan.
+const String statusDitolak = 'ditolak';
+
 const List<String> daftarStatusPesanan = [
   statusMenunggu,
   statusDiproses,
@@ -25,6 +29,8 @@ String labelStatusPesanan(String status) {
       return 'Dikirim';
     case statusSelesai:
       return 'Selesai';
+    case statusDitolak:
+      return 'Ditolak';
     default:
       return status.isEmpty ? 'Menunggu' : status;
   }
@@ -40,6 +46,8 @@ String deskripsiStatusPesanan(String status) {
       return 'Pesanan sedang dalam pengiriman';
     case statusSelesai:
       return 'Pesanan selesai diterima';
+    case statusDitolak:
+      return 'Pesanan ditolak admin. Lihat alasan di bawah.';
     default:
       return 'Status pesanan';
   }
@@ -60,6 +68,8 @@ Color warnaStatusPesanan(String status) {
       return const Color(0xFF7E57C2);
     case statusSelesai:
       return AppColors.success;
+    case statusDitolak:
+      return AppColors.error;
     default:
       return AppColors.textSecondary;
   }
@@ -75,6 +85,8 @@ Color latarStatusPesanan(String status) {
       return const Color(0xFFF3E5F5);
     case statusSelesai:
       return AppColors.successBg;
+    case statusDitolak:
+      return AppColors.errorBg;
     default:
       return AppColors.background;
   }
@@ -82,6 +94,7 @@ Color latarStatusPesanan(String status) {
 
 /// Status berikutnya untuk tombol admin. Null berarti sudah selesai.
 String? statusBerikutnya(String status) {
+  if (status == statusDitolak) return null;
   final indeks = indeksStatusPesanan(status);
   if (indeks >= daftarStatusPesanan.length - 1) return null;
   return daftarStatusPesanan[indeks + 1];

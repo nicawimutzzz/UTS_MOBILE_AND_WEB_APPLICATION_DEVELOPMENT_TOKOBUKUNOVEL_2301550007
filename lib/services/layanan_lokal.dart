@@ -124,16 +124,22 @@ class LayananLokal implements LayananTokoBuku {
     required String uid,
     required String email,
     String? namaLengkap,
+    String peran = 'pegawai',
   }) =>
       _memori.simpanPenggunaSaatLogin(
         uid: uid,
         email: email,
         namaLengkap: namaLengkap,
+        peran: peran,
       );
 
   @override
   Stream<ProfilPengguna?> streamProfil(String uid) =>
       _memori.streamProfil(uid);
+
+  @override
+  Future<bool> penggunaAdalahAdmin(String uid) =>
+      _memori.penggunaAdalahAdmin(uid);
 
   @override
   Future<void> isiBukuAwalJikaKosong() async {
@@ -194,8 +200,16 @@ class LayananLokal implements LayananTokoBuku {
       _memori.streamSemuaTransaksi();
 
   @override
-  Future<void> ubahStatusTransaksi(String id, String status) async {
-    await _memori.ubahStatusTransaksi(id, status);
+  Future<void> ubahStatusTransaksi(
+    String id,
+    String status, {
+    String? alasanPenolakan,
+  }) async {
+    await _memori.ubahStatusTransaksi(
+      id,
+      status,
+      alasanPenolakan: alasanPenolakan,
+    );
     await _simpan();
   }
 }

@@ -30,7 +30,10 @@ typedef BukaKatalog = void Function({
 });
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.bukaPanelAdmin = false});
+
+  /// GerbangPeran mengirim admin langsung ke tab Kelola.
+  final bool bukaPanelAdmin;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -38,6 +41,12 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.bukaPanelAdmin) _currentIndex = 3;
+  }
 
   void _bukaKatalog({
     String? kategori,

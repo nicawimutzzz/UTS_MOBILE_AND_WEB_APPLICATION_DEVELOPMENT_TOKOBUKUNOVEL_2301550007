@@ -11,6 +11,7 @@ Aplikasi toko buku novel dengan fitur manajemen katalog, transaksi penjualan, da
 
 ## Tautan
 
+- **Aplikasi web publik (Firebase Hosting)**: **https://toko-buku-novel.web.app** (atau https://toko-buku-novel.firebaseapp.com)
 - **Repository GitHub**: [UTS_MOBILE_AND_WEB_APPLICATION_DEVELOPMENT_TOKOBUKUNOVEL_2301550007](https://github.com/nicawimutzzz/UTS_MOBILE_AND_WEB_APPLICATION_DEVELOPMENT_TOKOBUKUNOVEL_2301550007)
 - **Desain Figma (Wireframe Minggu 4)**: [TokoBukuNovel – Wireframe](https://www.figma.com/design/MyIaaWgf0s38K0u3TrqRdP/-2301550007--%E2%80%93--TokoBukuNovel--%E2%80%93--Wireframe)
 - **Proposal UTS**: [docs/Proposal_UTS_Annisa_Asti_Indriyani.docx](docs/Proposal_UTS_Annisa_Asti_Indriyani.docx)
@@ -19,12 +20,13 @@ Aplikasi toko buku novel dengan fitur manajemen katalog, transaksi penjualan, da
 
 Toko Buku Novel adalah aplikasi kasir dan katalog untuk toko buku. Pengguna dapat login, melihat ringkasan penjualan di beranda, mengelola data buku (tambah/edit, cari, filter kategori), melakukan transaksi penjualan dengan keranjang dan validasi stok, serta melihat laporan penjualan per periode.
 
-**Fitur utama (Fase 1):**
-- Login & Register
-- Beranda dengan dashboard ringkasan
-- Manajemen buku (CRUD + pencarian + filter kategori)
-- Transaksi penjualan dengan keranjang
-- Laporan penjualan dengan filter tanggal
+**Fitur utama:**
+- Login & Register Firebase Auth + reset kata sandi
+- Dua peran: **Pelanggan** (katalog, keranjang, checkout, Pesanan Saya) dan **Admin** (Panel Admin, kelola katalog, ubah status, tolak pesanan)
+- Checkout dengan validasi identitas merah (telepon min. 9 angka, kode pos 5 angka, alamat min. 10 karakter) dan 4 metode pembayaran
+- Status pesanan: Menunggu → Diproses → Dikirim → Selesai, atau **Ditolak** dengan alasan ≥5 karakter
+- Dashboard bisnis: pendapatan, transaksi, buku terjual, utilisasi per kategori, buku terlaris
+- Error state dengan tombol **Coba Lagi** saat koneksi gagal
 
 **Akun login (Minggu 9 — Firebase Authentication):**
 Sejak Minggu 9, login memakai **Firebase Auth Email/Password**, bukan lagi akun demo lokal. Sebelum menjalankan aplikasi:
@@ -118,6 +120,8 @@ lib/
 | **Modul resmi Minggu 10 — sudah terisi** | `docs/Modul_Minggu10_Annisa_Asti_Indriyani_Terisi.docx` |
 | **Panduan Minggu 10 — Cloud Firestore** | `docs/Panduan_Minggu10_Cloud_Firestore.md` |
 | Security Rules | `firestore.rules` |
+| Lembar Kerja Minggu 14 — pengujian & Bug Log | `docs/Lembar_Kerja_Minggu14_Pengujian_dan_Bug.md` |
+| Lembar Kerja Minggu 15 — multi-role, deploy & dokumentasi | `docs/Lembar_Kerja_Minggu15_MultiRole_Deploy_Dokumentasi.md` |
 
 ## Minggu 9 — Firebase Login
 
@@ -174,6 +178,39 @@ Panduan langkah demi langkah, tabel uji 10 kasus, jawaban refleksi, **Bagian L.2
 
 Screenshot `users`, `books`, dan `transactions` akan disimpan sebagai `docs/screenshot-m10-users.png`, `docs/screenshot-m10-books.png`, `docs/screenshot-m10-transactions.png` dan disematkan ke modul DOCX.
 
+## Minggu 14 — Pengujian & Bug Log
+
+| Butir | Keterangan |
+|---|---|
+| Test case | **8 kasus** mencakup input benar, input salah, data kosong, dan koneksi gagal |
+| Simulasi offline | `LayananMemori.gagalMuat` / `gagalTulis` + `aturSimulasiGagal()` |
+| Pemulihan | `StreamDataView` menampilkan pesan ramah dan tombol **Coba Lagi** dengan `ValueKey(_percobaan)` |
+| Bug Log | 4 temuan (BUG-01 … BUG-04) dengan prioritas P0/P1/P2, semuanya tertangani |
+| Verifikasi | `flutter analyze` 0 error/warning · **53/53 test lulus** |
+| Catatan | Bukti offline deterministik lewat `flutter test`, bukan screenshot DevTools Chrome manual |
+
+## Minggu 15 — Multi-Role, Deploy & Dokumentasi
+
+| Butir | Keterangan |
+|---|---|
+| Peran | Pelanggan → Pesanan Saya; Admin → Panel Admin via `GerbangPeran` |
+| RBAC 3 lapis | UI (`GerbangPeran`, `HomePage`) · servis (`penggunaAdalahAdmin`) · `firestore.rules` (`users/{uid}.peran`) |
+| Anti-escalation | Pendaftaran hanya `pegawai`/`pelanggan`; `peran` & `id_pengguna` tidak bisa diubah sendiri |
+| Alur admin | Ubah status **atau** Tolak dengan alasan minimal 5 karakter; alasan tampil ke pelanggan |
+| Dashboard | `lib/utils/metrik_bisnis.dart`: total pesanan, perlu keputusan, tingkat persetujuan, utilisasi kategori, buku terlaris |
+| Deploy | `flutter build web --release` + `npx firebase-tools deploy --only hosting,firestore:rules` |
+| Link publik | **https://toko-buku-novel.web.app** (diuji dan bisa dibuka tanpa login) |
+| Aktivasi admin | Firebase Console → Firestore → `users/{uid}` → set `peran: "admin"` |
+| Verifikasi | **53/53 test lulus**, `flutter analyze` bersih, build web sukses |
+
+Detail lengkap ada di `docs/Lembar_Kerja_Minggu14_Pengujian_dan_Bug.md` dan `docs/Lembar_Kerja_Minggu15_MultiRole_Deploy_Dokumentasi.md`.
+
+## Panduan Pakai (singkat)
+
+**Pelanggan**: masuk/daftar → pilih buku → tambah ke keranjang → **Lanjut Checkout** → isi identitas (syarat merah) → pilih metode pembayaran → **Buat Pesanan** → pantau status di tab **Pesanan**.
+
+**Admin**: masuk sebagai akun yang sudah diberi `peran: admin` → tab **Kelola** → Panel Admin menampilkan KPI → **Ubah ke …** atau **Tolak** pesanan → kelola katalog dan stok.
+
 ## Video Presentasi UTS
 
 Video dibuat menggunakan Remotion (React video framework) + edge-tts (TTS gratis Bahasa Indonesia).
@@ -221,4 +258,21 @@ npm run render   # render ke out/uts-tokobukunovel.mp4
 | 27 | `4bfeb62` | 16 Nov 2026 | Minggu 10: catat hash commit dokumentasi di README dan modul terisi |
 | 28 | `f1a7853` | 16 Nov 2026 | Minggu 9: isi modul resmi (7 tabel, 10 kasus uji, 8 screenshot, Lampiran A–C) + sinkron README |
 
-Riwayat commit bertahap dari minggu 5 (26 Okt) hingga Minggu 10 (16 Nov), mencakup inisialisasi project, penambahan dokumentasi, perbaikan test, submission UTS, penyempurnaan README, integrasi Firebase Authentication, pengisian tabel uji dan **modul resmi Minggu 9**, perbaikan temuan uji teman, serta migrasi katalog dan transaksi ke Cloud Firestore beserta **modul resmi Minggu 10**. Riwayat lengkap dapat dilihat dengan `git log --oneline`.
+| 29 | `d9fc1f1` | 30 Nov 2026 | Lengkapi checkout, akun admin, katalog 24 buku |
+| 30 | `d7c1610` | 30 Nov 2026 | Interaksi UI, peran admin/pelanggan, reset sandi |
+| 31 | `5e8077a` | 30 Nov 2026 | Tampilan beranda baru + font Poppins |
+| 32 | `fb6f0ee` | 30 Nov 2026 | Sembunyikan kredensial demo dari login |
+| 33 | `efe894f` | 30 Nov 2026 | Status pesanan, timeline, metode pembayaran |
+| 34 | `c4df1d4` | 30 Nov 2026 | Bedakan Panel Admin dan Pesanan Saya |
+| 35 | `b0bf919` | 30 Nov 2026 | Judul & metadata web |
+| 36 | `a941bfd` | 30 Nov 2026 | Sesuaikan konten Beranda pelanggan/admin |
+| 37 | `a04595a` | 30 Nov 2026 | Hilangkan preset periode & kartu statistik pelanggan |
+| 38 | `7b8a2fe` | 3 Des 2026 | Tombol keluar di Panel Admin |
+| 39 | `001f4c7` | 3 Des 2026 | Konfigurasi Firestore rules untuk deploy |
+| 40 | `dfb8ef8` | 3 Des 2026 | Abaikan cache Firebase CLI |
+| 41 | `c3d8a7c` | 3 Des 2026 | Validasi identitas checkout dengan penanda merah |
+| 42 | `d5162f9` | 3 Des 2026 | Error checkout langsung muncul + nonaktifkan cache |
+| 43 | `034c6ef` | 3 Des 2026 | Bintang & syarat wajib merah pada checkout |
+| 44 | `0b90304` | 3 Des 2026 | Paksa muat ulang versi baru checkout |
+
+Riwayat lengkap dari minggu 5 sampai Minggu 15 mencakup inisialisasi project, UTS, Firebase Authentication, Cloud Firestore, modul resmi Minggu 9–10, perbaikan UI/role, status pesanan, deployment Firebase Hosting, pengujian empat kondisi, RBAC tiga lapis, dan dokumentasi final. Gunakan `git log --oneline` untuk melihat seluruh commit terbaru.
