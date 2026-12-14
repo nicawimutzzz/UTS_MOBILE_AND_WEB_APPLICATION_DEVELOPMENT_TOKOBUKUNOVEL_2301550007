@@ -31,16 +31,16 @@ class TransactionConfirmPage extends StatelessWidget {
               Container(
                 width: 80,
                 height: 80,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.successBg,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.check, color: AppColors.success, size: 48),
               ),
               const SizedBox(height: 20),
-              Text('Transaksi Berhasil!', style: AppTextStyles.h1),
+              const Text('Transaksi Berhasil!', style: AppTextStyles.h1),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'Transaksi telah tersimpan dan stok buku diperbarui',
                 style: AppTextStyles.bodySecondary,
                 textAlign: TextAlign.center,
@@ -140,7 +140,7 @@ class TransactionConfirmPage extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Total', style: AppTextStyles.h2),
+                    const Text('Total', style: AppTextStyles.h2),
                     Text(formatRupiah(txn.total), style: AppTextStyles.h2.copyWith(color: AppColors.primary)),
                   ],
                 ),
@@ -195,8 +195,8 @@ class TransactionConfirmPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Icon(Icons.local_shipping_outlined,
                   size: 18, color: AppColors.primary),
               SizedBox(width: 8),
@@ -248,14 +248,14 @@ class TransactionConfirmPage extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('No. Transaksi', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              const Text('No. Transaksi', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
               Text(id, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             ],
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('Tanggal', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              const Text('Tanggal', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
               Text(tanggal, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             ],
           ),

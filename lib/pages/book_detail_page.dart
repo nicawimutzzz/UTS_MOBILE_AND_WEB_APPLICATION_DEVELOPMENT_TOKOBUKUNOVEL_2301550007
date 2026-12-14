@@ -99,7 +99,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: [
                       BoxShadow(
-                        color: warna.withOpacity(0.3),
+                        color: warna.withValues(alpha: 0.3),
                         blurRadius: 16,
                         offset: const Offset(0, 8),
                       ),
@@ -123,7 +123,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.22),
+                            color: Colors.white.withValues(alpha: 0.22),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -148,7 +148,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
                 color: AppColors.primaryBg,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Text(book.kategori, style: TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
+              child: Text(book.kategori, style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
             ),
             const SizedBox(height: 8),
             // Judul
@@ -165,16 +165,16 @@ class _BookDetailPageState extends State<BookDetailPage> {
                 const Icon(Icons.inventory_2_outlined, size: 18, color: AppColors.textSecondary),
                 const SizedBox(width: 6),
                 if (book.stok == 0)
-                  Text('Stok tidak tersedia', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600))
+                  const Text('Stok tidak tersedia', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600))
                 else if (book.isLowStock)
-                  Text('Stok: ${book.stok} (menipis)', style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w600))
+                  Text('Stok: ${book.stok} (menipis)', style: const TextStyle(color: AppColors.warning, fontWeight: FontWeight.w600))
                 else
-                  Text('Stok: ${book.stok}', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w600)),
+                  Text('Stok: ${book.stok}', style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w600)),
               ],
             ),
             const SizedBox(height: 20),
             // Deskripsi
-            Text('Deskripsi', style: AppTextStyles.h3),
+            const Text('Deskripsi', style: AppTextStyles.h3),
             const SizedBox(height: 6),
             Text(book.deskripsi, style: AppTextStyles.body),
             const SizedBox(height: 28),
@@ -184,7 +184,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Jumlah', style: AppTextStyles.h3),
+                  const Text('Jumlah', style: AppTextStyles.h3),
                   QuantityPicker(
                     maxQty: book.stok,
                     onChanged: (q) => setState(() => _qty = q),

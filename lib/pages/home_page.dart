@@ -81,7 +81,7 @@ class _HomePageState extends State<HomePage> {
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 16,
               offset: const Offset(0, -4),
             ),
@@ -93,9 +93,9 @@ class _HomePageState extends State<HomePage> {
           items: [
             const BottomNavigationBarItem(
                 icon: Icon(Icons.home_rounded), label: 'Beranda'),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
                 icon: Icon(Icons.menu_book_rounded), label: 'Buku'),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
                 icon: Icon(Icons.shopping_bag_outlined), label: 'Keranjang'),
             BottomNavigationBarItem(
                 icon: Icon(isAdmin
@@ -207,9 +207,9 @@ class _BerandaContent extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
+                const CircleAvatar(
                   backgroundColor: AppColors.primaryBg,
-                  child: const Icon(Icons.person, color: AppColors.primary),
+                  child: Icon(Icons.person, color: AppColors.primary),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -228,7 +228,7 @@ class _BerandaContent extends StatelessWidget {
             Text('Peran: ${pengguna?.labelPeran ?? 'Pelanggan'}',
                 style: AppTextStyles.body),
             const SizedBox(height: 6),
-            Text('Kontak admin: $emailAdmin', style: AppTextStyles.caption),
+            const Text('Kontak admin: $emailAdmin', style: AppTextStyles.caption),
           ],
         ),
         actions: [
@@ -296,7 +296,7 @@ class _BerandaContent extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.28),
+                  color: AppColors.primary.withValues(alpha: 0.28),
                   blurRadius: 22,
                   offset: const Offset(0, 10),
                 ),
@@ -311,7 +311,7 @@ class _BerandaContent extends StatelessWidget {
                     width: 180,
                     height: 180,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.07),
+                      color: Colors.white.withValues(alpha: 0.07),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -356,7 +356,7 @@ class _BerandaContent extends StatelessWidget {
                                 Text(
                                   'Halo, $namaTampil 👋',
                                   style: TextStyle(
-                                      color: Colors.white.withOpacity(0.88),
+                                      color: Colors.white.withValues(alpha: 0.88),
                                       fontSize: 13),
                                 ),
                                 const SizedBox(height: 8),
@@ -366,7 +366,7 @@ class _BerandaContent extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     color: isAdmin
                                         ? Colors.white
-                                        : Colors.white.withOpacity(0.18),
+                                        : Colors.white.withValues(alpha: 0.18),
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
@@ -482,7 +482,7 @@ class _BerandaContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Jelajahi Kategori', style: AppTextStyles.h2),
+              const Text('Jelajahi Kategori', style: AppTextStyles.h2),
               TextButton(
                 onPressed: () => onBukaKatalog(),
                 child: const Text('Semua buku'),
@@ -514,14 +514,14 @@ class _BerandaContent extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          warna.withOpacity(0.16),
-                          warna.withOpacity(0.32),
+                          warna.withValues(alpha: 0.16),
+                          warna.withValues(alpha: 0.32),
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: warna.withOpacity(0.25)),
+                      border: Border.all(color: warna.withValues(alpha: 0.25)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -545,8 +545,8 @@ class _BerandaContent extends StatelessWidget {
           const SizedBox(height: 20),
 
           if (transaksiError && isAdmin)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
               child: Text(
                 'Ringkasan penjualan belum dapat dimuat dari Firestore.',
                 style: TextStyle(fontSize: 12, color: AppColors.error),
@@ -584,7 +584,7 @@ class _BerandaContent extends StatelessWidget {
                   color: AppColors.warningBg,
                   borderRadius: BorderRadius.circular(14),
                   border:
-                      Border.all(color: AppColors.warning.withOpacity(0.3)),
+                      Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
@@ -614,15 +614,15 @@ class _BerandaContent extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: AppColors.mint.withOpacity(0.45),
+                  color: AppColors.mint.withValues(alpha: 0.45),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Row(
+                child: const Row(
                   children: [
-                    const Icon(Icons.auto_stories,
+                    Icon(Icons.auto_stories,
                         color: AppColors.primary, size: 20),
-                    const SizedBox(width: 10),
-                    const Expanded(
+                    SizedBox(width: 10),
+                    Expanded(
                       child: Text(
                         'Temukan novel favoritmu berikutnya',
                         style: TextStyle(
@@ -631,7 +631,7 @@ class _BerandaContent extends StatelessWidget {
                             color: AppColors.primaryDark),
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios,
+                    Icon(Icons.arrow_forward_ios,
                         size: 13, color: AppColors.primary),
                   ],
                 ),
@@ -644,7 +644,7 @@ class _BerandaContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
+              const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Pilihan Pembaca', style: AppTextStyles.h2),
@@ -692,7 +692,7 @@ class _BerandaContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Belanja lebih mudah', style: AppTextStyles.h3),
+                const Text('Belanja lebih mudah', style: AppTextStyles.h3),
                 const SizedBox(height: 14),
                 Row(
                   children: [
@@ -723,7 +723,7 @@ class _BerandaContent extends StatelessWidget {
               ),
               title: const Text('Butuh bantuan? Hubungi admin',
                   style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text('$emailAdmin • $teleponAdmin'),
+              subtitle: const Text('$emailAdmin • $teleponAdmin'),
               onTap: () async {
                 await Clipboard.setData(const ClipboardData(text: emailAdmin));
                 if (context.mounted) {
@@ -776,7 +776,7 @@ class _BerandaContent extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Segera Habis', style: AppTextStyles.h2),
+                const Text('Segera Habis', style: AppTextStyles.h2),
                 TextButton(
                   onPressed: () => onBukaKatalog(stokMenipis: true),
                   child: const Text('Lihat semua'),
@@ -868,7 +868,7 @@ class _BerandaContent extends StatelessWidget {
                     overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 2),
                 Text(label,
-                    style: TextStyle(fontSize: 9, color: fg.withOpacity(0.8)),
+                    style: TextStyle(fontSize: 9, color: fg.withValues(alpha: 0.8)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ],
@@ -897,25 +897,25 @@ class _BookStackPainter extends CustomPainter {
       canvas.translate(size.width / 2, size.height - 26 - bawah);
       canvas.rotate(sudut);
       final rect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(-42, -56, 84, 56),
+        const Rect.fromLTWH(-42, -56, 84, 56),
         const Radius.circular(7),
       );
       canvas.drawRRect(
         rect.shift(const Offset(0, 5)),
-        Paint()..color = Colors.black.withOpacity(0.10),
+        Paint()..color = Colors.black.withValues(alpha: 0.10),
       );
       canvas.drawRRect(rect, Paint()..color = warna);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-            Rect.fromLTWH(-35, -49, 8, 42), const Radius.circular(3)),
-        Paint()..color = Colors.white.withOpacity(0.45),
+            const Rect.fromLTWH(-35, -49, 8, 42), const Radius.circular(3)),
+        Paint()..color = Colors.white.withValues(alpha: 0.45),
       );
       for (var i = 0; i < 3; i++) {
         canvas.drawRRect(
           RRect.fromRectAndRadius(
               Rect.fromLTWH(-20, -42 + i * 11, 42 - i * 6, 3),
               const Radius.circular(2)),
-          Paint()..color = Colors.white.withOpacity(0.75),
+          Paint()..color = Colors.white.withValues(alpha: 0.75),
         );
       }
       canvas.restore();

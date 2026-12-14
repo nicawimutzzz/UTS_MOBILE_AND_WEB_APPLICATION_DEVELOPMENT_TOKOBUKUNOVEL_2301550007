@@ -36,6 +36,8 @@ Catatan kejujuran: TC-07/08 diuji secara deterministik lewat `LayananMemori.gaga
 - `flutter test`: **53/53 test lulus** (8 test case M14 + regresi sebelumnya).
 - Simulasi offline: `LayananMemori.aturSimulasiGagal(muat: true/false, tulis: true/false)`.
 - Pemulihan: stream baru setelah `aturSimulasiGagal(muat: false)` (diverifikasi widget test); tampilan error dikembalikan seperti versi sebelum M14/M15.
+- Bukti browser: `docs/screenshot-m15-inkognito.png` (konteks browser segar) dan `docs/screenshot-m15-daftar-buku-saat-offline.png` (jaringan diputus setelah login).
+- Catatan jujur: simulasi offline di browser tidak memunculkan pesan galat karena data Firestore masih tersimpan di cache stream; bukti kondisi koneksi gagal tetap mengandalkan widget test deterministik TC-07/TC-08.
 
 ## 4. Daftar Periksa Minggu 14
 

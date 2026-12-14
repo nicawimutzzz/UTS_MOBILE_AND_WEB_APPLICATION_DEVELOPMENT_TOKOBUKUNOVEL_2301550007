@@ -78,7 +78,7 @@ class _TransactionPageState extends State<TransactionPage> {
                                   children: [
                                     Text(item.judul, style: AppTextStyles.h3.copyWith(fontSize: 14), maxLines: 2, overflow: TextOverflow.ellipsis),
                                     const SizedBox(height: 4),
-                                    Text(formatRupiah(item.harga), style: TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                                    Text(formatRupiah(item.harga), style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w600)),
                                     const SizedBox(height: 8),
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -114,12 +114,12 @@ class _TransactionPageState extends State<TransactionPage> {
                       color: AppColors.errorBg,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(provider.errorMessage, style: TextStyle(color: AppColors.error, fontSize: 13)),
+                    child: Text(provider.errorMessage, style: const TextStyle(color: AppColors.error, fontSize: 13)),
                   ),
                 // Total & Checkout
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     color: Colors.white,
                     border: Border(top: BorderSide(color: AppColors.border)),
                   ),

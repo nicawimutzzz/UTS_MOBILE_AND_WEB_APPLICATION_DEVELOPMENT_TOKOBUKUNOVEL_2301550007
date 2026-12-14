@@ -38,7 +38,7 @@ class AdminPage extends StatelessWidget {
               label: const Text('Admin',
                   style: TextStyle(
                       fontSize: 11, fontWeight: FontWeight.w700)),
-              backgroundColor: Colors.white.withOpacity(0.18),
+              backgroundColor: Colors.white.withValues(alpha: 0.18),
               side: BorderSide.none,
             ),
           ),
@@ -98,7 +98,7 @@ class AdminPage extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text('Kelola katalog dan pesanan toko dari satu tempat.',
                               style: TextStyle(
-                                  color: Colors.white.withOpacity(0.85),
+                                  color: Colors.white.withValues(alpha: 0.85),
                                   fontSize: 13)),
                           const SizedBox(height: 8),
                           Align(
@@ -142,7 +142,7 @@ class AdminPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    Text('Akses Cepat', style: AppTextStyles.h2),
+                    const Text('Akses Cepat', style: AppTextStyles.h2),
                     const SizedBox(height: 10),
                     GridView.count(
                       crossAxisCount: 2,
@@ -198,7 +198,7 @@ class AdminPage extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Pesanan Terbaru', style: AppTextStyles.h2),
+                        const Text('Pesanan Terbaru', style: AppTextStyles.h2),
                         TextButton(
                           onPressed: () => Navigator.push(
                             context,
@@ -211,9 +211,9 @@ class AdminPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     if (terbaru.isEmpty)
-                      Card(
+                      const Card(
                         child: Padding(
-                          padding: const EdgeInsets.all(18),
+                          padding: EdgeInsets.all(18),
                           child: Text('Belum ada pesanan masuk.',
                               style: AppTextStyles.bodySecondary),
                         ),
@@ -265,19 +265,19 @@ class AdminPage extends StatelessWidget {
                             ),
                           )),
                     const SizedBox(height: 24),
-                    Text('Stok Menipis', style: AppTextStyles.h2),
+                    const Text('Stok Menipis', style: AppTextStyles.h2),
                     const SizedBox(height: 8),
                     if (menipis.isEmpty)
-                      Card(
+                      const Card(
                         child: Padding(
-                          padding: const EdgeInsets.all(18),
+                          padding: EdgeInsets.all(18),
                           child: Text('Semua stok dalam kondisi aman.',
                               style: AppTextStyles.bodySecondary),
                         ),
                       )
                     else
                       ...menipis.map((buku) => ListTile(
-                            leading: CircleAvatar(
+                            leading: const CircleAvatar(
                               backgroundColor: AppColors.warningBg,
                               child: Icon(Icons.inventory_2_outlined,
                                   color: AppColors.warning, size: 18),

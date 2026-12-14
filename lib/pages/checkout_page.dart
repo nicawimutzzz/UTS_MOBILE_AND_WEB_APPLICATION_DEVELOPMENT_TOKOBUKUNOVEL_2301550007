@@ -187,7 +187,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 ),
               ),
               const SizedBox(height: 20),
-              Text('Data Penerima', style: AppTextStyles.h2),
+              const Text('Data Penerima', style: AppTextStyles.h2),
               const SizedBox(height: 4),
               const Text(
                 'Field bertanda * wajib diisi. Batasan merah terlihat sebelum tombol ditekan (v3).',
@@ -270,9 +270,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 ),
               ),
               const SizedBox(height: 24),
-              Text('Metode Pembayaran', style: AppTextStyles.h2),
+              const Text('Metode Pembayaran', style: AppTextStyles.h2),
               const SizedBox(height: 4),
-              Text('Pilih satu metode untuk pesanan ini',
+              const Text('Pilih satu metode untuk pesanan ini',
                   style: AppTextStyles.caption),
               const SizedBox(height: 12),
               ...daftarMetodePembayaran.map((metode) {
@@ -316,13 +316,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               ],
                             ),
                           ),
-                          Radio<String>(
-                            value: metode.id,
+                          RadioGroup<String>(
                             groupValue: _metode,
-                            activeColor: AppColors.primary,
                             onChanged: (v) {
                               if (v != null) setState(() => _metode = v);
                             },
+                            child: Radio<String>(
+                              value: metode.id,
+                              activeColor: AppColors.primary,
+                            ),
                           ),
                         ],
                       ),
@@ -358,13 +360,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
       decoration: BoxDecoration(
         color: AppColors.errorBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: _warnaError.withOpacity(0.35)),
+        border: Border.all(color: _warnaError.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Icon(Icons.error_outline, size: 16, color: _warnaError),
               SizedBox(width: 8),
               Text(
@@ -402,7 +404,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Ringkasan Pesanan', style: AppTextStyles.h3),
+          const Text('Ringkasan Pesanan', style: AppTextStyles.h3),
           const SizedBox(height: 8),
           ...provider.cart.map(
             (item) => Padding(
@@ -420,7 +422,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Total', style: AppTextStyles.h3),
+              const Text('Total', style: AppTextStyles.h3),
               Text(formatRupiah(provider.cartTotal),
                   style: AppTextStyles.price
                       .copyWith(fontSize: 16, color: AppColors.primary)),

@@ -57,9 +57,9 @@ class _RegisterPageState extends State<RegisterPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 16),
-                Text('Buat akun baru', style: AppTextStyles.h2, textAlign: TextAlign.center),
+                const Text('Buat akun baru', style: AppTextStyles.h2, textAlign: TextAlign.center),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   'Daftar sebagai pelanggan toko',
                   style: AppTextStyles.bodySecondary,
                   textAlign: TextAlign.center,
@@ -120,7 +120,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       color: AppColors.errorBg,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(auth.errorMessage, style: TextStyle(color: AppColors.error, fontSize: 13)),
+                    child: Text(auth.errorMessage, style: const TextStyle(color: AppColors.error, fontSize: 13)),
                   ),
                 ],
                 const SizedBox(height: 24),
@@ -146,7 +146,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     context.read<AuthProvider>().resetStatus();
                     Navigator.pop(context);
                   },
-                  child: Text(
+                  child: const Text(
                     'Sudah punya akun? Masuk',
                     style: TextStyle(color: AppColors.primary),
                   ),

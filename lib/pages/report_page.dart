@@ -101,7 +101,7 @@ class _ReportPageState extends State<ReportPage> {
                       : (isAdmin ? 'Admin • Semua Toko' : 'Penjualan Saya'),
                   style: const TextStyle(
                       fontSize: 11, fontWeight: FontWeight.w600)),
-              backgroundColor: Colors.white.withOpacity(0.18),
+              backgroundColor: Colors.white.withValues(alpha: 0.18),
               side: BorderSide.none,
             ),
           ),
@@ -323,7 +323,7 @@ class _ReportPageState extends State<ReportPage> {
                         'Transaksi: ${ringkasan['jumlahTransaksi']}\n'
                         'Buku terjual: ${ringkasan['totalBukuTerjual']}',
                   ));
-                  if (context.mounted) {
+                  if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Ringkasan laporan disalin')),
                     );
@@ -347,9 +347,9 @@ class _ReportPageState extends State<ReportPage> {
                 child: ListTile(
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  leading: CircleAvatar(
+                  leading: const CircleAvatar(
                     backgroundColor: AppColors.primaryBg,
-                    child: const Icon(Icons.receipt,
+                    child: Icon(Icons.receipt,
                         color: AppColors.primary, size: 20),
                   ),
                   title: Text(txn.id,
@@ -407,7 +407,7 @@ class _ReportPageState extends State<ReportPage> {
               Text('Tanggal: ${formatTanggal(txn.tanggal)}',
                   style: AppTextStyles.bodySecondary),
               const SizedBox(height: 12),
-              Text('Status Pesanan', style: AppTextStyles.h3),
+              const Text('Status Pesanan', style: AppTextStyles.h3),
               const SizedBox(height: 8),
               StatusPesananTimeline(status: txn.status),
               const SizedBox(height: 4),
@@ -420,7 +420,7 @@ class _ReportPageState extends State<ReportPage> {
                       fontWeight: FontWeight.w600,
                       color: AppColors.primary)),
               const SizedBox(height: 12),
-              Text('Penerima', style: AppTextStyles.h3),
+              const Text('Penerima', style: AppTextStyles.h3),
               Text(info == null ? 'Data tidak tersedia' : info.nama),
               if (info != null) ...[
                 Text('HP: ${info.telepon}'),
@@ -428,7 +428,7 @@ class _ReportPageState extends State<ReportPage> {
                 if (info.catatan.isNotEmpty) Text('Catatan: ${info.catatan}'),
               ],
               const SizedBox(height: 12),
-              Text('Pesanan', style: AppTextStyles.h3),
+              const Text('Pesanan', style: AppTextStyles.h3),
               ...txn.items.map((item) => Text(
                   '${item.judul} x${item.qty} — ${formatRupiah(item.subtotal)}')),
               const SizedBox(height: 8),
@@ -502,7 +502,7 @@ class _ReportPageState extends State<ReportPage> {
                 overflow: TextOverflow.ellipsis),
             const SizedBox(height: 2),
             Text(label,
-                style: TextStyle(fontSize: 10, color: fg.withOpacity(0.8)),
+                style: TextStyle(fontSize: 10, color: fg.withValues(alpha: 0.8)),
                 textAlign: TextAlign.center),
           ],
         ),

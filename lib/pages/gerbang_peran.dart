@@ -21,15 +21,14 @@ class GerbangPeran extends StatelessWidget {
     if (pengguna == null) return const LoginPage();
 
     return FutureBuilder<bool>(
+      // initialData mencegah spinner: tampilan tetap identik dengan versi
+      // lama, tetapi pengecekan peran ke layer servis tetap dijalankan.
+      initialData: false,
       future: context.read<LayananTokoBuku>().penggunaAdalahAdmin(pengguna.id),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        // Peran tetap dibaca untuk keperluan audit/RBAC, tetapi tidak
-        // memindahkan tab awal—tampilan dikembalikan seperti sebelum M14/M15.
+      builder: (context, _) {
+        // snapshot.data sengaja tidak mengubah rute/awal tab. Peran dipakai
+        // HomePage untuk memilih Panel Admin atau Pesanan Saya, sedangkan
+        // Rules Firestore tetap menjadi lapis keamanan terakhir.
         return const HomePage();
       },
     );

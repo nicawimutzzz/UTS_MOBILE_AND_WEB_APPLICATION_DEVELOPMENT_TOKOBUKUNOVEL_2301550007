@@ -126,7 +126,7 @@ class _BookListPageState extends State<BookListPage> {
                               fontSize: 12,
                             ),
                             backgroundColor: Colors.white,
-                            side: BorderSide(color: AppColors.border),
+                            side: const BorderSide(color: AppColors.border),
                           ),
                         );
                       }).toList(),
@@ -173,7 +173,7 @@ class _BookListPageState extends State<BookListPage> {
                         : AppColors.textMain,
                   ),
                   backgroundColor: Colors.white,
-                  side: BorderSide(color: AppColors.border),
+                  side: const BorderSide(color: AppColors.border),
                 ),
                 const Spacer(),
                 if (provider.searchQuery.isNotEmpty ||

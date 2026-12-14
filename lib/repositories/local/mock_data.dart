@@ -8,14 +8,14 @@ import '../../models/user.dart';
 /// Saat migrasi, data ini dipindahkan ke Firestore sebagai initial data.
 
 final List<User> mockUsers = [
-  User(
+  const User(
     id: 'U001',
     nama: 'Annisa',
     email: 'annisa@toko.com',
     password: '123456',
     peran: 'pemilik',
   ),
-  User(
+  const User(
     id: 'U002',
     nama: 'Pegawai Toko',
     email: 'pegawai@toko.com',
@@ -34,7 +34,7 @@ final List<String> mockCategories = [
 ];
 
 final List<Book> mockBooks = [
-  Book(
+  const Book(
     id: 'B001',
     judul: 'Bumi Manusia',
     penulis: 'Pramoedya Ananta Toer',
@@ -44,7 +44,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Novel pertama tetralogi Buru yang menceritakan kebangkitan nasional Indonesia melalui tokoh Minke.',
   ),
-  Book(
+  const Book(
     id: 'B002',
     judul: 'Laskar Pelangi',
     penulis: 'Andrea Hirata',
@@ -54,7 +54,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Kisah inspiratif anak Belitung yang berjuang meraih pendidikan di tengah keterbatasan.',
   ),
-  Book(
+  const Book(
     id: 'B003',
     judul: 'Negeri 5 Menara',
     penulis: 'Ahmad Fuadi',
@@ -64,7 +64,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Perjalanan Alif dari kampung menuju pesantren modern, mengejar mimpi meraih dunia.',
   ),
-  Book(
+  const Book(
     id: 'B004',
     judul: 'Dilan 1990',
     penulis: 'Pidi Baiq',
@@ -74,7 +74,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Kisah cinta Dilan dan Milea di Bandung tahun 1990 yang penuh romansa dan humor.',
   ),
-  Book(
+  const Book(
     id: 'B005',
     judul: 'Surat Kecil untuk Tuhan',
     penulis: 'Agnes Davonar',
@@ -84,7 +84,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Kisah cinta yang penuh air mata dan keikhlasan, tentang Gita dan sahabat-sahabatnya.',
   ),
-  Book(
+  const Book(
     id: 'B006',
     judul: 'Filosofi Kopi',
     penulis: 'Dee Lestari',
@@ -94,7 +94,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Kumpulan cerpen tentang kehidupan, cinta, dan filosofi yang disampaikan lewat secangkir kopi.',
   ),
-  Book(
+  const Book(
     id: 'B007',
     judul: 'Cantik Itu Luka',
     penulis: 'Eka Kurniawan',
@@ -104,7 +104,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Saga keluarga yang merangkum sejarah Indonesia dari kolonial hingga Orde Baru.',
   ),
-  Book(
+  const Book(
     id: 'B008',
     judul: 'Pulang',
     penulis: 'Leila S. Chudori',
@@ -114,7 +114,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Kisah eksil politik 1965 yang tidak bisa pulang ke tanah air selama puluhan tahun.',
   ),
-  Book(
+  const Book(
     id: 'B009',
     judul: 'Bumi',
     penulis: 'Tere Liye',
@@ -124,7 +124,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Petualangan Raib dan sahabatnya menjelajahi dunia lain yang penuh keajaiban.',
   ),
-  Book(
+  const Book(
     id: 'B010',
     judul: 'Laut Bercerita',
     penulis: 'Leila S. Chudori',
@@ -134,7 +134,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Kisah dibalik hilangnya aktivis 1998, diceritakan dari sudut pandang keluarga yang ditinggalkan.',
   ),
-  Book(
+  const Book(
     id: 'B011',
     judul: 'Ronggeng Dukuh Paruk',
     penulis: 'Ahmad Tohari',
@@ -144,7 +144,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Kisah Srintil, ronggeng dari dusun Paruk yang terjebak dalam pusaran politik 1965.',
   ),
-  Book(
+  const Book(
     id: 'B012',
     judul: 'Aroma Karsa',
     penulis: 'Dee Lestari',
@@ -154,7 +154,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Cerita tentang Landung dan Jati yang terhubung lewat indra penciuman dan karsa.',
   ),
-  Book(
+  const Book(
     id: 'B013',
     judul: 'Petualangan Sherina',
     penulis: 'Jujur Prananto',
@@ -164,7 +164,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Petualangan seru Sherina di Bandung yang penuh teka-teki dan persahabatan.',
   ),
-  Book(
+  const Book(
     id: 'B014',
     judul: 'Mata Najwa',
     penulis: 'Najwa Shihab',
@@ -174,7 +174,7 @@ final List<Book> mockBooks = [
     sampul: '',
     deskripsi: 'Kumpulan wawancara mendalam dengan tokoh-tokoh penting Indonesia.',
   ),
-  Book(
+  const Book(
     id: 'B015',
     judul: 'Hujan',
     penulis: 'Tere Liye',
@@ -190,7 +190,7 @@ final List<Book> mockBooks = [
 /// `main.dart` menambahkan hanya yang belum ada, sehingga buku hasil input
 /// admin tidak akan ditimpa atau dobel saat aplikasi dibuka ulang.
 final List<Book> katalogTambahan = [
-  Book(
+  const Book(
     id: 'B016',
     judul: 'Ayat-Ayat Cinta',
     penulis: 'Habiburrahman El Shirazy',
@@ -200,7 +200,7 @@ final List<Book> katalogTambahan = [
     sampul: '',
     deskripsi: 'Kisah cinta Fahri dan Aisha yang mengajarkan ketulusan, kesabaran, dan makna pengorbanan.',
   ),
-  Book(
+  const Book(
     id: 'B017',
     judul: 'Sang Pemimpi',
     penulis: 'Andrea Hirata',
@@ -210,7 +210,7 @@ final List<Book> katalogTambahan = [
     sampul: '',
     deskripsi: 'Sekuel Laskar Pelangi yang mengiringi perjalanan Rendi, Ikal, dan Arai mengejar mimpi.',
   ),
-  Book(
+  const Book(
     id: 'B018',
     judul: 'Kambing Jantan',
     penulis: 'Raditya Dika',
@@ -220,7 +220,7 @@ final List<Book> katalogTambahan = [
     sampul: '',
     deskripsi: 'Catatan harian lucu Dika tentang kuliah, cinta, dan kehidupan anak muda Indonesia.',
   ),
-  Book(
+  const Book(
     id: 'B019',
     judul: 'Dilan 1991',
     penulis: 'Pidi Baiq',
@@ -230,7 +230,7 @@ final List<Book> katalogTambahan = [
     sampul: '',
     deskripsi: 'Lanjutan kisah Dilan dan Milea saat mereka harus terpisah oleh jarak dan waktu.',
   ),
-  Book(
+  const Book(
     id: 'B020',
     judul: 'The Lord of the Rings',
     penulis: 'J. R. R. Tolkien',
@@ -240,7 +240,7 @@ final List<Book> katalogTambahan = [
     sampul: '',
     deskripsi: 'Epik petualangan Frodo dan kawan-kawan menyelamatkan Middle-earth dari kegelapan.',
   ),
-  Book(
+  const Book(
     id: 'B021',
     judul: 'A Study in Scarlet',
     penulis: 'Arthur Conan Doyle',
@@ -250,7 +250,7 @@ final List<Book> katalogTambahan = [
     sampul: '',
     deskripsi: 'Kasus pertama Sherlock Holmes dan Dr. Watson: misteri pembunuhan di London yang penuh teka-teki.',
   ),
-  Book(
+  const Book(
     id: 'B022',
     judul: 'Garis Waktu',
     penulis: 'Fiersa Besari',
@@ -260,7 +260,7 @@ final List<Book> katalogTambahan = [
     sampul: '',
     deskripsi: 'Kumpulan catatan cinta dan perjalanan hidup yang hangat, jujur, dan reflektif.',
   ),
-  Book(
+  const Book(
     id: 'B023',
     judul: 'Kucing dan Bulan',
     penulis: 'Dewi Anggraini',
@@ -270,7 +270,7 @@ final List<Book> katalogTambahan = [
     sampul: '',
     deskripsi: 'Petualangan si kucing kecil yang menemukan jalan pulang dengan bantuan cahaya bulan.',
   ),
-  Book(
+  const Book(
     id: 'B024',
     judul: 'Sejarah Indonesia Modern',
     penulis: 'M. C. Ricklefs',
@@ -286,8 +286,8 @@ final List<Transaction> mockTransactions = [
   Transaction(
     id: 'TRX001',
     items: [
-      TransactionItem(bookId: 'B001', judul: 'Bumi Manusia', qty: 2, harga: 85000),
-      TransactionItem(bookId: 'B004', judul: 'Dilan 1990', qty: 1, harga: 58000),
+      const TransactionItem(bookId: 'B001', judul: 'Bumi Manusia', qty: 2, harga: 85000),
+      const TransactionItem(bookId: 'B004', judul: 'Dilan 1990', qty: 1, harga: 58000),
     ],
     total: 228000,
     tanggal: DateTime(2026, 10, 20),
@@ -297,7 +297,7 @@ final List<Transaction> mockTransactions = [
   Transaction(
     id: 'TRX002',
     items: [
-      TransactionItem(bookId: 'B002', judul: 'Laskar Pelangi', qty: 3, harga: 65000),
+      const TransactionItem(bookId: 'B002', judul: 'Laskar Pelangi', qty: 3, harga: 65000),
     ],
     total: 195000,
     tanggal: DateTime(2026, 10, 22),
@@ -307,8 +307,8 @@ final List<Transaction> mockTransactions = [
   Transaction(
     id: 'TRX003',
     items: [
-      TransactionItem(bookId: 'B009', judul: 'Bumi', qty: 2, harga: 68000),
-      TransactionItem(bookId: 'B015', judul: 'Hujan', qty: 1, harga: 67000),
+      const TransactionItem(bookId: 'B009', judul: 'Bumi', qty: 2, harga: 68000),
+      const TransactionItem(bookId: 'B015', judul: 'Hujan', qty: 1, harga: 67000),
     ],
     total: 203000,
     tanggal: DateTime(2026, 10, 24),
@@ -318,7 +318,7 @@ final List<Transaction> mockTransactions = [
   Transaction(
     id: 'TRX004',
     items: [
-      TransactionItem(bookId: 'B003', judul: 'Negeri 5 Menara', qty: 1, harga: 72000),
+      const TransactionItem(bookId: 'B003', judul: 'Negeri 5 Menara', qty: 1, harga: 72000),
     ],
     total: 72000,
     tanggal: DateTime(2026, 10, 25),
@@ -328,8 +328,8 @@ final List<Transaction> mockTransactions = [
   Transaction(
     id: 'TRX005',
     items: [
-      TransactionItem(bookId: 'B010', judul: 'Laut Bercerita', qty: 2, harga: 75000),
-      TransactionItem(bookId: 'B013', judul: 'Petualangan Sherina', qty: 1, harga: 45000),
+      const TransactionItem(bookId: 'B010', judul: 'Laut Bercerita', qty: 2, harga: 75000),
+      const TransactionItem(bookId: 'B013', judul: 'Petualangan Sherina', qty: 1, harga: 45000),
     ],
     total: 195000,
     tanggal: DateTime(2026, 10, 26),

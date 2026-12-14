@@ -22,7 +22,7 @@ Transaction _txn({
     id: id,
     items: items ??
         [
-          TransactionItem(
+          const TransactionItem(
               bookId: 'B001', judul: 'Bumi Manusia', qty: 1, harga: 85000)
         ],
     total: 85000,
@@ -52,7 +52,7 @@ void main() {
 
     test('TC-04 CRUD buku: tambah, ubah, hapus di LayananMemori', () async {
       final layanan = LayananMemori();
-      final buku = Book(
+      const buku = Book(
           id: 'B900',
           judul: 'Novel Uji',
           penulis: 'Uji',
@@ -74,7 +74,7 @@ void main() {
           id: 'T-1',
           status: statusMenunggu,
           items: [
-            TransactionItem(
+            const TransactionItem(
                 bookId: 'B001', judul: 'Bumi Manusia', qty: 999, harga: 85000)
           ],
         )),
@@ -85,7 +85,7 @@ void main() {
 
     test('TC-06 data kosong: pencarian tak cocok menghasilkan list kosong', () {
       final buku = [
-        Book(
+        const Book(
             id: 'B001',
             judul: 'Bumi Manusia',
             penulis: 'Pramoedya',
@@ -106,7 +106,7 @@ void main() {
         () async {
       final layanan = LayananMemori()..gagalTulis = true;
       expect(
-        layanan.tambahBuku(Book(
+        layanan.tambahBuku(const Book(
             id: 'B901',
             judul: 'Gagal',
             penulis: 'Uji',
@@ -238,14 +238,14 @@ void main() {
 
   group('M15 — KPI bisnis & utilisasi', () {
     final buku = [
-      Book(
+      const Book(
           id: 'B001',
           judul: 'Bumi Manusia',
           penulis: 'Pramoedya',
           kategori: 'Fiksi',
           harga: 85000,
           stok: 12),
-      Book(
+      const Book(
           id: 'B002',
           judul: 'Cinta Dalam Ikatan',
           penulis: 'Uji',
@@ -291,12 +291,12 @@ void main() {
                 id: 'a',
                 status: statusSelesai,
                 items: [
-                  TransactionItem(
+                  const TransactionItem(
                       bookId: 'B001',
                       judul: 'Bumi Manusia',
                       qty: 2,
                       harga: 85000),
-                  TransactionItem(
+                  const TransactionItem(
                       bookId: 'B002',
                       judul: 'Cinta Dalam Ikatan',
                       qty: 1,
@@ -315,7 +315,7 @@ void main() {
                 id: 'a',
                 status: statusSelesai,
                 items: [
-                  TransactionItem(
+                  const TransactionItem(
                       bookId: 'B001',
                       judul: 'Bumi Manusia',
                       qty: 3,

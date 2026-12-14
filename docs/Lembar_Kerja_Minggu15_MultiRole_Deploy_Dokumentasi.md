@@ -15,13 +15,13 @@
 | `rooms` | `books` |
 | Setujui / Tolak | Ubah status / tolak + alasan ≥5 karakter di layer data & rules (UI dikembalikan) |
 | Utilisasi ruang | Penjualan per kategori + buku terlaris di `lib/utils/metrik_bisnis.dart` (kartu UI dikembalikan) |
-| `GerbangPeran` | `lib/pages/gerbang_peran.dart` (kode dipertahankan, tidak mengubah halaman awal) |
+| `GerbangPeran` | `lib/pages/gerbang_peran.dart` (dipasang di `app.dart`, tidak mengubah halaman awal) |
 
 ## 2. RBAC Tiga Lapis
 
 | Lapis | Bukti di kode |
 |---|---|
-| UI | `HomePage` memilih `AdminPage` untuk admin dan `ReportPage(untukPelanggan: true)` untuk pelanggan; `GerbangPeran` tersedia di kode tetapi tidak membuka tab Kelola otomatis (sesuai permintaan tampilan) |
+| UI | `GerbangPeran` di `app.dart` memakai `initialData: false` (tanpa spinner); `HomePage` memilih `AdminPage` untuk admin dan `ReportPage(untukPelanggan: true)` untuk pelanggan, tanpa membuka tab Kelola otomatis |
 | Servis | `LayananTokoBuku.penggunaAdalahAdmin(uid)` membaca `users/{uid}.peran` |
 | Firestore Rules | `adalahAdmin()` memakai `get(/databases/.../users/$(uid)).data.peran == 'admin'`, bukan email |
 
@@ -50,6 +50,13 @@ npx firebase-tools deploy --only hosting,firestore:rules --project toko-buku-nov
 ```
 
 Hasil: **https://toko-buku-novel.web.app** (juga `https://toko-buku-novel.firebaseapp.com`). `firebase.json` memuat `rewrites` SPA dan header `no-cache` agar pembaruan langsung tampil.
+
+**Bukti browser (17 Desember 2026)**
+- `docs/screenshot-m15-inkognito.png` — tautan publik dibuka dalam konteks browser segar setara Incognito.
+- `docs/screenshot-m15-login-berhasil.png` — login berhasil dan Beranda tampil.
+- `docs/screenshot-m15-daftar-buku-saat-offline.png` — daftar buku masih terbaca saat jaringan diputus (cache Firestore).
+
+Catatan: uji lintas browser memakai satu mesin Chrome dengan konteks segar (setara Incognito), bukan perangkat/browser fisik berbeda. `GerbangPeran` sudah dipasang kembali di `app.dart` dengan `initialData: false` agar tidak memunculkan spinner — tampilan tetap identik dengan versi sebelumnya.
 
 ## 6. Daftar Periksa Minggu 15
 

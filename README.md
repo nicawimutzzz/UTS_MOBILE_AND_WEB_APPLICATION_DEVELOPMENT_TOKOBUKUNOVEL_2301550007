@@ -189,14 +189,14 @@ Screenshot `users`, `books`, dan `transactions` akan disimpan sebagai `docs/scre
 | Pemulihan | `LayananMemori.aturSimulasiGagal()` + stream baru; `StreamDataView` memakai pesan ramah versi sebelumnya (tanpa tombol **Coba Lagi**) |
 | Bug Log | 4 temuan (BUG-01 … BUG-04) dengan prioritas P0/P1/P2, semuanya tertangani |
 | Verifikasi | `flutter analyze` 0 error/warning · **53/53 test lulus** |
-| Catatan | Bukti offline deterministik lewat `flutter test`, bukan screenshot DevTools Chrome manual |
+| Catatan | Bukti offline deterministik lewat `flutter test`; screenshot browser tersedia di `docs/screenshot-m15-inkognito.png`, `docs/screenshot-m15-login-berhasil.png`, dan `docs/screenshot-m15-daftar-buku-saat-offline.png` |
 
 ## Minggu 15 — Multi-Role, Deploy & Dokumentasi
 
 | Butir | Keterangan |
 |---|---|
 | Peran | Pelanggan → Pesanan Saya; Admin → Panel Admin lewat tab **Kelola** (halaman awal tetap Beranda) |
-| RBAC 3 lapis | `GerbangPeran` & `HomePage` (kode dipertahankan) · servis (`penggunaAdalahAdmin`) · `firestore.rules` (`users/{uid}.peran`) |
+| RBAC 3 lapis | UI (`GerbangPeran` di `app.dart`, tanpa spinner) · servis (`penggunaAdalahAdmin`) · `firestore.rules` (`users/{uid}.peran`) |
 | Anti-escalation | Pendaftaran hanya `pegawai`/`pelanggan`; `peran` & `id_pengguna` tidak bisa diubah sendiri |
 | Alur admin | Ubah status **atau** tolak dengan alasan minimal 5 karakter didukung di layer data & rules; tombol/alasan di UI dikembalikan sesuai permintaan tampilan |
 | Dashboard | `lib/utils/metrik_bisnis.dart`: total pesanan, perlu keputusan, tingkat persetujuan, utilisasi kategori, buku terlaris (kode & test dipertahankan, kartu UI dikembalikan) |

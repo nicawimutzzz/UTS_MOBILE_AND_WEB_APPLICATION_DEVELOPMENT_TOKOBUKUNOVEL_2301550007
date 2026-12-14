@@ -77,12 +77,12 @@ class _BookFormPageState extends State<BookFormPage> {
       success = await provider.addBook(book);
     }
 
-    if (success && context.mounted) {
+    if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(isEdit ? 'Buku diperbarui' : 'Buku ditambahkan')),
       );
       Navigator.pop(context);
-    } else if (context.mounted) {
+    } else if (mounted) {
       // Jangan biarkan tombol "Simpan" gagal tanpa pesan.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -120,7 +120,7 @@ class _BookFormPageState extends State<BookFormPage> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _selectedKategori,
+                initialValue: _selectedKategori,
                 decoration: const InputDecoration(labelText: 'Kategori', prefixIcon: Icon(Icons.category_outlined)),
                 items: provider.categories.where((c) => c != 'Semua').map((cat) {
                   return DropdownMenuItem(value: cat, child: Text(cat));

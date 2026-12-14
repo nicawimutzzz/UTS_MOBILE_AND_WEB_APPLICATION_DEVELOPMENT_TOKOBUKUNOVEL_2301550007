@@ -115,7 +115,7 @@ class _LoginPageState extends State<LoginPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Logo / Title
-                Icon(Icons.book, size: 64, color: AppColors.primary),
+                const Icon(Icons.book, size: 64, color: AppColors.primary),
                 const SizedBox(height: 16),
                 Text(
                   'Toko Buku Novel',
@@ -123,7 +123,7 @@ class _LoginPageState extends State<LoginPage> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   'Buku baru, cerita baru!',
                   style: AppTextStyles.bodySecondary,
                   textAlign: TextAlign.center,
@@ -179,7 +179,7 @@ class _LoginPageState extends State<LoginPage> {
                               Expanded(
                                 child: Text(
                                   auth.errorMessage,
-                                  style: TextStyle(color: AppColors.error, fontSize: 13),
+                                  style: const TextStyle(color: AppColors.error, fontSize: 13),
                                 ),
                               ),
                             ],
@@ -190,7 +190,7 @@ class _LoginPageState extends State<LoginPage> {
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           onPressed: _tampilkanLupaSandi,
-                          child: Text(
+                          child: const Text(
                             'Lupa kata sandi?',
                             style: TextStyle(color: AppColors.primary, fontSize: 13),
                           ),
@@ -216,7 +216,7 @@ class _LoginPageState extends State<LoginPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text('Belum punya akun? ', style: AppTextStyles.bodySecondary),
+                          const Text('Belum punya akun? ', style: AppTextStyles.bodySecondary),
                           TextButton(
                         onPressed: () {
                           // Minggu 9 — perbaikan temuan uji: pesan error login
@@ -227,7 +227,7 @@ class _LoginPageState extends State<LoginPage> {
                             MaterialPageRoute(builder: (_) => const RegisterPage()),
                           );
                         },
-                        child: Text(
+                        child: const Text(
                           'Daftar',
                           style: TextStyle(
                             color: AppColors.primary,

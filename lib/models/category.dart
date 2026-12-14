@@ -22,6 +22,6 @@ class Category {
   Map<String, dynamic> toJson() => {
     'id': id,
     'nama': nama,
-    'color': color.value,
+    'color': color.toARGB32(),
   };
 }

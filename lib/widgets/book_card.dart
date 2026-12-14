@@ -89,7 +89,7 @@ class BookCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: [
                     BoxShadow(
-                      color: warna.withOpacity(0.28),
+                      color: warna.withValues(alpha: 0.28),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
@@ -114,7 +114,7 @@ class BookCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.22),
+                          color: Colors.white.withValues(alpha: 0.22),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: const Text(
@@ -172,7 +172,7 @@ class BookCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: warna.withOpacity(0.12),
+                            color: warna.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -203,7 +203,7 @@ class BookCard extends StatelessWidget {
                             ),
                           ),
                         const SizedBox(width: 8),
-                        Text(
+                        const Text(
                           'Lihat detail',
                           style: TextStyle(
                               fontSize: 11,
