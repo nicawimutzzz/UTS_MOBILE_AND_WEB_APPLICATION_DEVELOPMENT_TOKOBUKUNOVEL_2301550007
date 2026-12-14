@@ -150,31 +150,25 @@ void main() {
       layanan.tutup();
     });
 
-    testWidgets('tampilan error sesuai versi lama dan pulih saat stream dibuat ulang',
-        (tester) async {
+    testWidgets('tombol Coba Lagi memulihkan tampilan', (tester) async {
       final layanan = LayananMemori()..gagalMuat = true;
-
-      Widget tampilan(Stream<List<Book>> stream) => MaterialApp(
-            home: Scaffold(
-              body: StreamDataView<List<Book>>(
-                stream: stream,
-                isEmpty: (data) => data.isEmpty,
-                builder: (_, data) => Text('Ada ${data.length} buku'),
-                judulKosong: 'Belum ada buku',
-                subKosong: 'Kosong',
-              ),
-            ),
-          );
-
-      // Sesuai permintaan, tampilan error dikembalikan ke versi sebelum
-      // M14/M15: pesan ramah tanpa tombol Coba Lagi.
-      await tester.pumpWidget(tampilan(layanan.streamDaftarBuku()));
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: StreamDataView<List<Book>>(
+            stream: layanan.streamDaftarBuku(),
+            buatStream: () => layanan.streamDaftarBuku(),
+            isEmpty: (data) => data.isEmpty,
+            builder: (_, data) => Text('Ada ${data.length} buku'),
+            judulKosong: 'Belum ada buku',
+            subKosong: 'Kosong',
+          ),
+        ),
+      ));
       await tester.pumpAndSettle();
-      expect(find.text('Gagal memuat data'), findsOneWidget);
-      expect(find.text('Coba Lagi'), findsNothing);
+      expect(find.text('Coba Lagi'), findsOneWidget);
 
       layanan.aturSimulasiGagal(muat: false);
-      await tester.pumpWidget(tampilan(layanan.streamDaftarBuku()));
+      await tester.tap(find.text('Coba Lagi'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Ada '), findsOneWidget);
       layanan.tutup();

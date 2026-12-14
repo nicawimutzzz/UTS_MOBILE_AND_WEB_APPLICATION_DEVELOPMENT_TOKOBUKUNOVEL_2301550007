@@ -86,7 +86,10 @@ class TransactionConfirmPage extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 14),
-                      StatusPesananTimeline(status: txn.status),
+                      StatusPesananTimeline(
+                        status: txn.status,
+                        alasanPenolakan: txn.alasanPenolakan,
+                      ),
                       const SizedBox(height: 10),
                       Text(deskripsiStatusPesanan(txn.status),
                           style: AppTextStyles.caption),

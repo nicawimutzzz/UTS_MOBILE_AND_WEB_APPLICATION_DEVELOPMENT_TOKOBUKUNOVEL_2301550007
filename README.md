@@ -28,7 +28,7 @@ Toko Buku Novel adalah aplikasi kasir dan katalog untuk toko buku. Pengguna dapa
 - Dashboard bisnis: pendapatan, transaksi, buku terjual, utilisasi per kategori, buku terlaris
 - Error state ramah dengan pesan dan instruksi muat ulang saat koneksi gagal
 
-> **Catatan tampilan (14 Desember 2026)**: sesuai permintaan, seluruh perubahan **tampilan** dari pembaruan Minggu 14/15 sudah dikembalikan ke versi sebelumnya. Kode fitur (RBAC, alasan penolakan, metrik/KPI, simulasi offline), `firestore.rules`, test, dan dokumentasi tetap dipertahankan.
+> **Catatan tampilan (14 Desember 2026)**: tampilan lama dipertahankan — admin tetap masuk **Beranda**, tidak ada perpindahan tab otomatis, dan tidak ada elemen lama yang dihapus. Fitur Minggu 14/15 (KPI, **Tolak** + alasan, **Coba Lagi**, `GerbangPeran`) ditambahkan secara aditif di atas tampilan tersebut.
 
 **Akun login (Minggu 9 — Firebase Authentication):**
 Sejak Minggu 9, login memakai **Firebase Auth Email/Password**, bukan lagi akun demo lokal. Sebelum menjalankan aplikasi:
@@ -186,7 +186,7 @@ Screenshot `users`, `books`, dan `transactions` akan disimpan sebagai `docs/scre
 |---|---|
 | Test case | **8 kasus** mencakup input benar, input salah, data kosong, dan koneksi gagal |
 | Simulasi offline | `LayananMemori.gagalMuat` / `gagalTulis` + `aturSimulasiGagal()` |
-| Pemulihan | `LayananMemori.aturSimulasiGagal()` + stream baru; `StreamDataView` memakai pesan ramah versi sebelumnya (tanpa tombol **Coba Lagi**) |
+| Pemulihan | `StreamDataView` menampilkan pesan ramah dan tombol **Coba Lagi** dengan `ValueKey(_percobaan)`; widget test memverifikasi pemulihan |
 | Bug Log | 4 temuan (BUG-01 … BUG-04) dengan prioritas P0/P1/P2, semuanya tertangani |
 | Verifikasi | `flutter analyze` 0 error/warning · **53/53 test lulus** |
 | Catatan | Bukti offline deterministik lewat `flutter test`; screenshot browser tersedia di `docs/screenshot-m15-inkognito.png`, `docs/screenshot-m15-login-berhasil.png`, dan `docs/screenshot-m15-daftar-buku-saat-offline.png` |
@@ -198,8 +198,8 @@ Screenshot `users`, `books`, dan `transactions` akan disimpan sebagai `docs/scre
 | Peran | Pelanggan → Pesanan Saya; Admin → Panel Admin lewat tab **Kelola** (halaman awal tetap Beranda) |
 | RBAC 3 lapis | UI (`GerbangPeran` di `app.dart`, tanpa spinner) · servis (`penggunaAdalahAdmin`) · `firestore.rules` (`users/{uid}.peran`) |
 | Anti-escalation | Pendaftaran hanya `pegawai`/`pelanggan`; `peran` & `id_pengguna` tidak bisa diubah sendiri |
-| Alur admin | Ubah status **atau** tolak dengan alasan minimal 5 karakter didukung di layer data & rules; tombol/alasan di UI dikembalikan sesuai permintaan tampilan |
-| Dashboard | `lib/utils/metrik_bisnis.dart`: total pesanan, perlu keputusan, tingkat persetujuan, utilisasi kategori, buku terlaris (kode & test dipertahankan, kartu UI dikembalikan) |
+| Alur admin | Ubah status **atau** **Tolak** dengan alasan minimal 5 karakter; alasan tampil di **Pesanan Saya** pelanggan |
+| Dashboard | KPI aktif di Panel Admin dari data Firestore: total pesanan, perlu keputusan, tingkat persetujuan, utilisasi kategori, dan buku terlaris |
 | Deploy | `flutter build web --release` + `npx firebase-tools deploy --only hosting,firestore:rules` |
 | Link publik | **https://toko-buku-novel.web.app** (diuji dan bisa dibuka tanpa login) |
 | Aktivasi admin | Firebase Console → Firestore → `users/{uid}` → set `peran: "admin"` |
@@ -211,7 +211,7 @@ Detail lengkap ada di `docs/Lembar_Kerja_Minggu14_Pengujian_dan_Bug.md` dan `doc
 
 **Pelanggan**: masuk/daftar → pilih buku → tambah ke keranjang → **Lanjut Checkout** → isi identitas (syarat merah) → pilih metode pembayaran → **Buat Pesanan** → pantau status di tab **Pesanan**.
 
-**Admin**: masuk sebagai akun yang sudah diberi `peran: admin` → tab **Kelola** → Panel Admin → **Ubah ke …** → kelola katalog dan stok. Tombol **Tolak** dan kartu KPI sengaja tidak ditampilkan sesuai permintaan pengembalian tampilan; logikanya tetap ada di kode.
+**Admin**: masuk sebagai akun yang sudah diberi `peran: admin` → Beranda → tab **Kelola** → Panel Admin (kartu KPI tetap tampil) → **Ubah ke …** atau **Tolak** pesanan → kelola katalog dan stok.
 
 ## Video Presentasi UTS
 

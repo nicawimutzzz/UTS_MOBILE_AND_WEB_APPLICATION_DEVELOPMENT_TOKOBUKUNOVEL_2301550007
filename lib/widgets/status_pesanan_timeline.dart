@@ -8,15 +8,51 @@ import '../utils/status_pesanan.dart';
 class StatusPesananTimeline extends StatelessWidget {
   final String status;
   final bool kompak;
+  final String? alasanPenolakan;
 
   const StatusPesananTimeline({
     super.key,
     required this.status,
     this.kompak = false,
+    this.alasanPenolakan,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (status == statusDitolak) {
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.errorBg,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.error.withValues(alpha: 0.5)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.cancel_outlined,
+                    size: 18, color: Color(0xFFC62828)),
+                SizedBox(width: 8),
+                Text('Pesanan ditolak',
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFC62828))),
+              ],
+            ),
+            if (alasanPenolakan != null && alasanPenolakan!.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text('Alasan: $alasanPenolakan',
+                  style: const TextStyle(
+                      fontSize: 12, color: Color(0xFFC62828))),
+            ],
+          ],
+        ),
+      );
+    }
+
     final indek = indeksStatusPesanan(status);
     final warna = warnaStatusPesanan(status);
     final ukuran = kompak ? 22.0 : 28.0;
