@@ -166,3 +166,13 @@ lib/main.dart                                    repository Firestore + auth lis
 test/widget_test.dart                            + LayananMemori, 16 tes
 docs/Modul_Minggu10_Annisa_Asti_Indriyani_Terisi.docx  modul resmi terisi
 ```
+
+## Bukti Console (14 Desember 2026)
+
+Database Firestore aktif di region `asia-southeast2`. Screenshot resmi hasil aktivasi pemilik project:
+
+- `docs/screenshot-m10-books.png` — collection `books` berisi `B001`–`B024`; dokumen `B001` menampilkan `judul`, `harga`, `stok`, `kategori`, dan `status`.
+- `docs/screenshot-m10-transactions.png` — collection `transactions` dengan `items[]` yang menyimpan `judul_buku` dan `harga_saat_transaksi` (denormalisasi).
+- `docs/screenshot-m10-users.png` — collection `users` dengan field `peran` yang dipakai `firestore.rules` untuk RBAC.
+
+Console: https://console.firebase.google.com/u/0/project/toko-buku-novel/firestore/databases/-default-/data

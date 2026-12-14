@@ -174,11 +174,17 @@ Panduan langkah demi langkah, tabel uji 10 kasus, jawaban refleksi, **Bagian L.2
 | 4 | Isolasi antar akun | **LULUS** pada `LayananMemori` — uid-a/uid-b masing-masing 1 transaksi, uid-c kosong |
 | 5 | Security Rules | REST 16 Nov 2026 10:20 WIB → **HTTP 403 SERVICE_DISABLED** (API belum diaktifkan); uji `permission-denied` menyusul setelah Rules dipublikasikan |
 
-> **Status jujur**: seluruh kode, model, StreamBuilder, dan 16 tes otomatis sudah selesai. Pembuatan database dan publikasi Rules hanya bisa dilakukan pemilik project lewat Firebase Console, jadi dua butir pada daftar periksa luaran masih ditandai **Belum**. Ikuti `docs/Panduan_Minggu10_Cloud_Firestore.md` Langkah 1–2.
+> **Status terkini (14 Desember 2026)**: tabel uji 5 kasus di atas adalah catatan awal 16 November. Cloud Firestore kini **aktif** di region `asia-southeast2`, ketiga collection terisi, dan `firestore.rules` RBAC sudah di-publish via Firebase CLI. Regresi terakhir: **53/53 test lulus**, `flutter analyze` bersih, build web sukses.
 
-### Bukti Console (menyusul setelah aktivasi)
+### Bukti Console Firestore
 
-Screenshot `users`, `books`, dan `transactions` akan disimpan sebagai `docs/screenshot-m10-users.png`, `docs/screenshot-m10-books.png`, `docs/screenshot-m10-transactions.png` dan disematkan ke modul DOCX.
+Console: https://console.firebase.google.com/u/0/project/toko-buku-novel/firestore/databases/-default-/data
+
+| Collection | Bukti |
+|---|---|
+| `books` — 24 dokumen (`B001`–`B024`) | ![books](docs/screenshot-m10-books.png) |
+| `transactions` — dokumen transaksi dengan `items[]` denormalisasi | ![transactions](docs/screenshot-m10-transactions.png) |
+| `users` — dokumen profil dengan field `peran` | ![users](docs/screenshot-m10-users.png) |
 
 ## Minggu 14 — Pengujian & Bug Log
 
